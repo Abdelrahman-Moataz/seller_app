@@ -11,23 +11,47 @@ import 'package:intl/intl.dart' as intl;
 /// The dashboard. [HomeScreen] subscribes to the store's documents;
 /// [DashboardBody] draws them, so the layout can also be rendered with sample
 /// data for previews.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // Built once: a stream created inside build() is resubscribed on every
+  // frame, so the dashboard never settles and sits on a spinner.
+  String? _uid;
+  Stream<List<Map<String, dynamic>>>? _products;
+  Stream<List<Map<String, dynamic>>>? _orders;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() {
     final String? uid = StoreApi.uid();
-    if (uid == null) {
+    if (uid == _uid && _products != null) return;
+    _uid = uid;
+    _products = uid == null ? null : StoreApi.products(uid);
+    _orders = uid == null ? null : StoreApi.orders(uid);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_uid == null) {
       return const Scaffold(body: Center(child: Text('Sign in first')));
     }
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: StoreApi.products(uid),
+        stream: _products,
         builder: (context, snapshot) {
           if (!snapshot.hasData) return loadingIndicator();
           return StreamBuilder<List<Map<String, dynamic>>>(
-            stream: StoreApi.orders(uid),
+            stream: _orders,
             builder: (context, orderSnapshot) {
               return DashboardBody(
                 products: snapshot.data ?? const [],
