@@ -15,7 +15,7 @@ class HomeController extends GetxController {
   /// Read the vendor document by id: the security rules only allow
   /// vendors/<uid>, so a query filtered on an 'id' field is refused.
   getUserName() async {
-    final user = auth.currentUser;
+    final user = signedInUser;
     if (user == null) {
       userName = '';
       return;

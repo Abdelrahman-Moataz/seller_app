@@ -2,7 +2,7 @@ import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/home_controller.dart';
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/services/product_helpers.dart';
-import 'package:emart_seller/services/store_services.dart';
+import 'package:emart_seller/services/store_api.dart';
 import 'package:emart_seller/views/product_screen/product_details.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
 import 'package:emart_seller/widgets/stat_card.dart';
@@ -14,36 +14,24 @@ import 'package:intl/intl.dart' as intl;
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
-  static List<Map<String, dynamic>> _docs(dynamic snapshot) {
-    final List<Map<String, dynamic>> out = [];
-    if (snapshot is QuerySnapshot) {
-      for (final doc in snapshot.docs) {
-        final data = Map<String, dynamic>.from(doc.data() as Map);
-        data['_id'] = doc.id;
-        out.add(data);
-      }
-    }
-    return out;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final user = currentUser;
-    if (user == null) {
+    final String? uid = StoreApi.uid();
+    if (uid == null) {
       return const Scaffold(body: Center(child: Text('Sign in first')));
     }
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
-      body: StreamBuilder(
-        stream: StoreServices.getProducts(user.uid),
+      body: StreamBuilder<List<Map<String, dynamic>>>(
+        stream: StoreApi.products(uid),
         builder: (context, snapshot) {
           if (!snapshot.hasData) return loadingIndicator();
-          return StreamBuilder(
-            stream: StoreServices.getOrders(user.uid),
+          return StreamBuilder<List<Map<String, dynamic>>>(
+            stream: StoreApi.orders(uid),
             builder: (context, orderSnapshot) {
               return DashboardBody(
-                products: _docs(snapshot.data),
-                orders: _docs(orderSnapshot.data),
+                products: snapshot.data ?? const [],
+                orders: orderSnapshot.data ?? const [],
                 shopName: Get.find<HomeController>().userName,
               );
             },
@@ -61,12 +49,17 @@ class DashboardBody extends StatelessWidget {
     required this.orders,
     this.shopName = '',
     this.interactive = true,
+    this.now,
   }) : super(key: key);
 
   final List<Map<String, dynamic>> products;
   final List<Map<String, dynamic>> orders;
   final String shopName;
   final bool interactive;
+
+  /// The reference date for the seven-day chart. Fixed by previews and golden
+  /// tests so the picture does not change from one day to the next.
+  final DateTime? now;
 
   static int _asInt(dynamic value) {
     if (value is int) return value;
@@ -95,7 +88,7 @@ class DashboardBody extends StatelessWidget {
       ..sort((a, b) => wishCountOf(b).compareTo(wishCountOf(a)));
 
     // Sales per day for the last seven days, oldest first.
-    final now = DateTime.now();
+    final DateTime now = this.now ?? DateTime.now();
     final List<double> daySales = List<double>.filled(7, 0);
     final List<String> dayLabels = List<String>.generate(
       7,

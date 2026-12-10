@@ -46,3 +46,6 @@ app.*.map.json
 # Firebase config: never commit this. Download it from the Firebase console
 # for the app id that matches applicationId.
 android/app/google-services.json
+
+# Golden-test failure artifacts
+test/failures/

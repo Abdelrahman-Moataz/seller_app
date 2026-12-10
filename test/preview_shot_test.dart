@@ -32,6 +32,7 @@ Widget _app() {
         orders: previewOrders,
         shopName: 'Shop Demo Store',
         interactive: false,
+        now: DateTime(2026, 12, 10, 12),
       ),
     ),
   );
@@ -62,5 +63,6 @@ void main() {
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/seller_dashboard.png'),
     );
+    debugDisableShadows = true;
   });
 }
