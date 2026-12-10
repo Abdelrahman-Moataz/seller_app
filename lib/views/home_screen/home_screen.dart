@@ -1,157 +1,50 @@
-import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/controllers/home_controller.dart';
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/services/store_services.dart';
 import 'package:emart_seller/views/product_screen/product_details.dart';
-import 'package:emart_seller/widgets/dashboard_button.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
-import 'package:emart_seller/widgets/text_style.dart';
+import 'package:emart_seller/widgets/stat_card.dart';
 import 'package:intl/intl.dart' as intl;
 
+/// The dashboard. [HomeScreen] subscribes to the store's documents;
+/// [DashboardBody] draws them, so the layout can also be rendered with sample
+/// data for previews.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
+  static List<Map<String, dynamic>> _docs(dynamic snapshot) {
+    final List<Map<String, dynamic>> out = [];
+    if (snapshot is QuerySnapshot) {
+      for (final doc in snapshot.docs) {
+        final data = Map<String, dynamic>.from(doc.data() as Map);
+        data['_id'] = doc.id;
+        out.add(data);
+      }
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = currentUser;
+    if (user == null) {
+      return const Scaffold(body: Center(child: Text('Sign in first')));
+    }
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: boldText(text: dashBoard, color: fontGrey, size: 16.0),
-        actions: [
-          Center(
-            child: boldText(
-              text: intl.DateFormat('EEE, MMM d, ' 'yy').format(DateTime.now()),
-              color: purpleColor,
-            ),
-          ),
-          10.widthBox,
-        ],
-      ),
+      backgroundColor: const Color(0xFFF5F6FA),
       body: StreamBuilder(
-        stream: StoreServices.getProducts(currentUser!.uid),
-        builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
+        stream: StoreServices.getProducts(user.uid),
+        builder: (context, snapshot) {
           if (!snapshot.hasData) return loadingIndicator();
-          final data = snapshot.data!.docs;
           return StreamBuilder(
-            stream: StoreServices.getOrders(currentUser!.uid),
-            builder: (context, AsyncSnapshot<QuerySnapshot> orderSnapshot) {
-              final orders = orderSnapshot.hasData
-                  ? orderSnapshot.data!.docs
-                  : const <QueryDocumentSnapshot>[];
-
-              // Every number on this screen is counted from the store's own
-              // documents. The previous version printed fixed placeholders.
-              final delivered =
-                  orders.where((o) => o['order_delivered'] == true).toList();
-              final sales = delivered.fold<int>(
-                  0, (sum, o) => sum + _asInt(o['total_amount']));
-              final ratings =
-                  data.map((p) => ratingOf(p)).whereType<double>().toList();
-              final rating = ratings.isEmpty
-                  ? "-"
-                  : (ratings.reduce((a, b) => a + b) / ratings.length)
-                      .toStringAsFixed(1);
-
-              // Orders the buyer placed but the shop has not confirmed yet.
-              // The stream above is live, so this count updates on its own and
-              // the seller sees a new order without pulling to refresh.
-              final newOrders = orders
-                  .where((o) => o['order_placed'] == true && o['order_confirmed'] != true)
-                  .length;
-
-              final popular = data.where((p) => wishCountOf(p) > 0).toList()
-                ..sort((a, b) => wishCountOf(b).compareTo(wishCountOf(a)));
-
-              return Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (newOrders > 0) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: purpleColor,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.notifications_active,
-                                color: white, size: 18),
-                            8.widthBox,
-                            boldText(
-                                text: "$newOrders ${tr("New orders")}",
-                                color: white,
-                                size: 14.0),
-                          ],
-                        ),
-                      ),
-                      10.heightBox,
-                    ],
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        dashboardButton(context,
-                            title: products,
-                            count: "${data.length}",
-                            icon: icProducts),
-                        dashboardButton(context,
-                            title: orders,
-                            count: "${orders.length}",
-                            icon: icOrder),
-                      ],
-                    ),
-                    10.heightBox,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        dashboardButton(context,
-                            title: rating, count: rating, icon: icStar),
-                        dashboardButton(context,
-                            title: totalSales,
-                            count: "EG $sales",
-                            icon: icOrder),
-                      ],
-                    ),
-                    10.heightBox,
-                    const Divider(),
-                    10.heightBox,
-                    boldText(text: popular, color: fontGrey, size: 16.0),
-                    20.heightBox,
-                    Expanded(
-                      child: popular.isEmpty
-                          ? Center(
-                              child: normalText(
-                                  text: tr("No wishlisted products yet"),
-                                  color: fontGrey),
-                            )
-                          : ListView(
-                              physics: const BouncingScrollPhysics(),
-                              children: List.generate(
-                                popular.length,
-                                (index) => ListTile(
-                                  onTap: () {
-                                    Get.to(() => ProductDetails(
-                                          data: popular[index],
-                                        ));
-                                  },
-                                  leading: productImage(popular[index],
-                                      width: 100, height: 100),
-                                  title: boldText(
-                                      text: "${popular[index]['p_name']}",
-                                      color: fontGrey),
-                                  subtitle: normalText(
-                                      text:
-                                          "EG ${popular[index]['p_price']}",
-                                      color: fontGrey),
-                                ),
-                              ),
-                            ),
-                    ),
-                  ],
-                ),
+            stream: StoreServices.getOrders(user.uid),
+            builder: (context, orderSnapshot) {
+              return DashboardBody(
+                products: _docs(snapshot.data),
+                orders: _docs(orderSnapshot.data),
+                shopName: Get.find<HomeController>().userName,
               );
             },
           );
@@ -159,10 +52,303 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class DashboardBody extends StatelessWidget {
+  const DashboardBody({
+    Key? key,
+    required this.products,
+    required this.orders,
+    this.shopName = '',
+    this.interactive = true,
+  }) : super(key: key);
+
+  final List<Map<String, dynamic>> products;
+  final List<Map<String, dynamic>> orders;
+  final String shopName;
+  final bool interactive;
 
   static int _asInt(dynamic value) {
     if (value is int) return value;
     if (value is num) return value.toInt();
     return int.tryParse("${value ?? ''}") ?? 0;
+  }
+
+  static DateTime? _date(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final delivered = orders.where((o) => o['order_delivered'] == true).toList();
+    final sales = delivered.fold<int>(0, (sum, o) => sum + _asInt(o['total_amount']));
+    final ratings = products.map((p) => ratingOf(p)).whereType<double>().toList();
+    final rating = ratings.isEmpty
+        ? '-'
+        : (ratings.reduce((a, b) => a + b) / ratings.length).toStringAsFixed(1);
+    final newOrders = orders
+        .where((o) => o['order_placed'] == true && o['order_confirmed'] != true)
+        .length;
+    final popular = products.where((p) => wishCountOf(p) > 0).toList()
+      ..sort((a, b) => wishCountOf(b).compareTo(wishCountOf(a)));
+
+    // Sales per day for the last seven days, oldest first.
+    final now = DateTime.now();
+    final List<double> daySales = List<double>.filled(7, 0);
+    final List<String> dayLabels = List<String>.generate(
+      7,
+      (i) => intl.DateFormat('E').format(now.subtract(Duration(days: 6 - i))),
+    );
+    for (final Map<String, dynamic> o in orders) {
+      final DateTime? when = _date(o['order_date']);
+      if (when == null) continue;
+      final int diff = now.difference(DateTime(when.year, when.month, when.day)).inDays;
+      if (diff < 0 || diff > 6) continue;
+      daySales[6 - diff] += _asInt(o['total_amount']).toDouble();
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      physics: const BouncingScrollPhysics(),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    shopName.isEmpty ? tr('DashBoard') : shopName,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1B1B2F),
+                    ),
+                  ),
+                  2.heightBox,
+                  Text(
+                    intl.DateFormat('EEEE، d MMMM').format(now),
+                    style: TextStyle(fontSize: 12, color: fontGrey),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: newOrders > 0 ? const Color(0xFFFFF1D6) : const Color(0xFFE9EAF2),
+                borderRadius: const BorderRadius.all(Radius.circular(99)),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    newOrders > 0 ? Icons.bolt_rounded : Icons.check_circle_outline,
+                    size: 16,
+                    color: newOrders > 0 ? const Color(0xFFB26A00) : fontGrey,
+                  ),
+                  4.widthBox,
+                  Text(
+                    newOrders > 0 ? '$newOrders ${tr("New orders")}' : tr('All caught up'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: newOrders > 0 ? const Color(0xFFB26A00) : fontGrey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        14.heightBox,
+        Row(
+          children: [
+            Expanded(
+              child: StatCard(
+                label: tr('Products'),
+                value: '${products.length}',
+                numericValue: products.length,
+                icon: Icons.inventory_2_rounded,
+                color: const Color(0xFF3F3D9E),
+                onTap: interactive
+                    ? () => Get.to(() => const ProductsScreenShortcut())
+                    : null,
+              ),
+            ),
+            12.widthBox,
+            Expanded(
+              child: StatCard(
+                label: tr('Orders'),
+                value: '${orders.length}',
+                numericValue: orders.length,
+                icon: Icons.receipt_long_rounded,
+                color: const Color(0xFF0E7C66),
+              ),
+            ),
+          ],
+        ),
+        12.heightBox,
+        Row(
+          children: [
+            Expanded(
+              child: StatCard(
+                label: tr('Total Sales'),
+                value: 'EG $sales',
+                numericValue: sales,
+                suffix: '',
+                icon: Icons.payments_rounded,
+                color: const Color(0xFFB26A00),
+              ),
+            ),
+            12.widthBox,
+            Expanded(
+              child: StatCard(
+                label: tr('Rating'),
+                value: rating,
+                icon: Icons.star_rounded,
+                color: const Color(0xFF7A3E9D),
+              ),
+            ),
+          ],
+        ),
+        18.heightBox,
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.all(Radius.circular(20)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Sales, last 7 days'),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              4.heightBox,
+              Text(
+                'EG ${daySales.fold<double>(0, (a, b) => a + b).round()}',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF3F3D9E),
+                ),
+              ),
+              12.heightBox,
+              MiniBarChart(values: daySales, labels: dayLabels),
+            ],
+          ),
+        ),
+        18.heightBox,
+        Row(
+          children: [
+            Text(
+              tr('Popular Products'),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            const Spacer(),
+            Text('${popular.length}',
+                style: TextStyle(fontSize: 12, color: fontGrey)),
+          ],
+        ),
+        10.heightBox,
+        if (popular.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.all(Radius.circular(20)),
+            ),
+            child: Center(
+              child: Text(tr("No wishlisted products yet"),
+                  style: TextStyle(color: fontGrey, fontSize: 13)),
+            ),
+          )
+        else
+          ...List.generate(popular.length, (index) {
+            final Map<String, dynamic> p = popular[index];
+            return GestureDetector(
+              onTap: interactive
+                  ? () => Get.to(() => ProductDetails(data: p))
+                  : null,
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(10),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
+                      child: productImage(p, width: 56, height: 56),
+                    ),
+                    12.widthBox,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${p['p_name'] ?? ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600),
+                          ),
+                          2.heightBox,
+                          Text(
+                            'EG ${p['p_price'] ?? ''}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0E7C66),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFDE8EC),
+                        borderRadius: BorderRadius.all(Radius.circular(99)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.favorite_rounded,
+                              size: 13, color: Color(0xFFD6335C)),
+                          3.widthBox,
+                          Text('${wishCountOf(p)}',
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFD6335C))),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+      ],
+    );
+  }
+}
+
+/// Placeholder destination for the products card.
+class ProductsScreenShortcut extends StatelessWidget {
+  const ProductsScreenShortcut({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Products'))),
+      body: Center(child: Text(tr('Open the products tab'))),
+    );
   }
 }
