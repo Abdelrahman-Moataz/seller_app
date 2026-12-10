@@ -1,3 +1,4 @@
+import 'package:emart_seller/services/image_store.dart';
 import 'dart:io';
 
 import 'package:emart_seller/const/const.dart';
@@ -35,13 +36,13 @@ class ProfileController extends GetxController {
     }
   }
 
-  ///upload profile image
+  /// The shop photo is stored as a base64 data URI in the vendor document,
+  /// the same way product photos are. Cloud Storage is not used at all: a new
+  /// Firebase project cannot use it on the free plan.
   uploadProfileImage() async {
-    var fileName = basename(profileImPath.value);
-    var destination = 'images/${currentUser!.uid}/$fileName';
-    Reference ref = FirebaseStorage.instance.ref().child(destination);
-    await ref.putFile(File(profileImPath.value));
-    profileImageLink = await ref.getDownloadURL();
+    final bytes = await File(profileImPath.value).readAsBytes();
+    final encoded = await encodeProductImage(bytes);
+    if (encoded != null) profileImageLink = encoded;
   }
 
   updateProfile({name, password, imgUrl}) async {

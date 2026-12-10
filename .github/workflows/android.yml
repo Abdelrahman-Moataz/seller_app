@@ -38,4 +38,6 @@ jobs:
           gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest \
             --title "Ordbek seller app" \
             --notes "Built from main by GitHub Actions. Signed with the debug key, so it installs on any phone for testing. Sign in as the shop account to see orders."
-          gh release upload apk-latest build/app/outputs/flutter-apk/app-release.apk#ordbek-seller.apk --clobber
+          cp build/app/outputs/flutter-apk/app-release.apk ordbek-seller.apk
+          gh release delete-asset apk-latest app-release.apk -y >/dev/null 2>&1 || true
+          gh release upload apk-latest ordbek-seller.apk --clobber

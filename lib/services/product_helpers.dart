@@ -87,3 +87,25 @@ List<int> productColors(dynamic data) {
   if (raw is! List) return const [];
   return raw.whereType<int>().toList();
 }
+
+/// Renders a profile photo that may be a normal URL or a base64 data URI
+/// written by the app itself.
+Widget avatarImage(String? url,
+    {double? width, double? height, BoxFit fit = BoxFit.cover, Widget? fallback}) {
+  if (url == null || url.isEmpty) {
+    return fallback ?? imagePlaceholder(width: width, height: height);
+  }
+  if (url.startsWith('data:image')) {
+    try {
+      final raw = url.contains(',') ? url.split(',').last : url;
+      return Image.memory(base64Decode(raw),
+          width: width, height: height, fit: fit);
+    } catch (_) {
+      return fallback ?? imagePlaceholder(width: width, height: height);
+    }
+  }
+  return Image.network(url,
+      width: width, height: height, fit: fit,
+      errorBuilder: (c, e, s) =>
+          fallback ?? imagePlaceholder(width: width, height: height));
+}

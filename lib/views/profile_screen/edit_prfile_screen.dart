@@ -2,6 +2,7 @@ import 'package:emart_seller/l10n/tr.dart';
 import 'dart:io';
 
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
 
@@ -106,11 +107,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                   : controller.snapshotData['imageUrl'] != '' &&
                           controller.profileImPath.isEmpty
-                      ? Image.network(
-                          controller.snapshotData['imageUrl'],
-                          width: 100,
-                          fit: BoxFit.cover,
-                        ).box.roundedFull.clip(Clip.antiAlias).make()
+                      ? avatarImage(controller.snapshotData['imageUrl'], width: 100).box.roundedFull.clip(Clip.antiAlias).make()
 
                       /// else if controller path is not empty but data image url is
 
