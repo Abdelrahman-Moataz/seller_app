@@ -28,3 +28,11 @@ vendor would: a real vendor account (`seller@shopdemo.app`), 21 products owned b
 that account, and six orders in different states placed by a demo shopper
 account (`buyer@shopdemo.app`). Passwords for both demo accounts are held in the
 vault; rotate them before this is used by anyone real.
+
+## Download the app
+
+The Android APK is built from `main` by GitHub Actions on every push and attached to the `apk-latest` release:
+
+https://github.com/Abdelrahman-Moataz/seller_app/releases/download/apk-latest/ordbek-seller.apk
+
+It is signed with the debug key, so it installs on any phone for testing. The app opens in Arabic with an English toggle in the settings screen, and checkout is cash on delivery only.
