@@ -2,13 +2,10 @@ import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/home_screen/home.dart';
 
 import 'const/const.dart';
-import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Temporary: explicit options instead of google-services.json, until the
-  // app is registered in the Firebase project. See lib/firebase_options.dart.
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp();
   runApp(const MyApp());
 }
 
