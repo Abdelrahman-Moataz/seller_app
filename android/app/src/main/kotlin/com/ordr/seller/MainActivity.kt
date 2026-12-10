@@ -1,4 +1,4 @@
-package com.lookershub.emart_seller
+package com.ordr.seller
 
 import io.flutter.embedding.android.FlutterActivity
 

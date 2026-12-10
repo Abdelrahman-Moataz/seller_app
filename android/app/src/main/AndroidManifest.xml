@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.lookershub.emart_seller">
+    package="com.ordr.seller">
    <application
-        android:label="emart_seller"
+        android:label="Ordr Seller"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
