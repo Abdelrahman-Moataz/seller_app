@@ -1,11 +1,10 @@
 import 'package:emart_seller/const/const.dart';
 
 class StoreServices {
+  /// Read the vendor document by its id: the rules only allow vendors/<uid>,
+  /// so a query filtered on an 'id' field is refused.
   static getProfile(uid) {
-    return fireStore
-        .collection(vendorsCollection)
-        .where('id', isEqualTo: uid)
-        .get();
+    return fireStore.collection(vendorsCollection).doc(uid).get();
   }
 
   static getMessages(uid) {
