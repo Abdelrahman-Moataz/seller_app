@@ -61,6 +61,18 @@
         "1AC",
         "CC"
       ]
+    },
+    {
+      "name": "Electronics",
+      "subcategory": [
+        "Audio",
+        "Charging",
+        "Cables",
+        "Wearables",
+        "Computer",
+        "Storage",
+        "Phone accessories"
+      ]
     }
   ]
 }

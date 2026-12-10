@@ -46,9 +46,9 @@ class ProfileController extends GetxController {
 
   updateProfile({name, password, imgUrl}) async {
     var store = fireStore.collection(vendorsCollection).doc(currentUser!.uid);
+    // No password field: changing a password goes through Firebase Auth.
     await store.set({
       'vendor_name': name,
-      'password': password,
       'imageUrl': imgUrl,
     }, SetOptions(merge: true));
     isLoading(false);
@@ -56,8 +56,9 @@ class ProfileController extends GetxController {
 
   updateProfileName({name}) async {
     var store = fireStore.collection(vendorsCollection).doc(currentUser!.uid);
+    // 'vendor_name' is the key the rest of the app reads.
     await store.set({
-      'name': name,
+      'vendor_name': name,
     }, SetOptions(merge: true));
     isLoading(false);
   }

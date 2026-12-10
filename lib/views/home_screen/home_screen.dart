@@ -1,4 +1,5 @@
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/services/store_services.dart';
 import 'package:emart_seller/views/product_screen/product_details.dart';
 import 'package:emart_seller/widgets/dashboard_button.dart';
@@ -12,31 +13,47 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          title: boldText(text: dashBoard, color: fontGrey, size: 16.0),
-          actions: [
-            Center(
-              child: boldText(
-                text: intl.DateFormat('EEE, MMM d, ' 'yy').format(
-                  DateTime.now(),
-                ),
-                color: purpleColor,
-              ),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: boldText(text: dashBoard, color: fontGrey, size: 16.0),
+        actions: [
+          Center(
+            child: boldText(
+              text: intl.DateFormat('EEE, MMM d, ' 'yy').format(DateTime.now()),
+              color: purpleColor,
             ),
-            10.heightBox,
-          ],
-        ),
-        body: StreamBuilder(
-          stream: StoreServices.getProducts(currentUser!.uid),
-          builder:
-              (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-            if (!snapshot.hasData) {
-              return loadingIndicator();
-            } else {
-              var data = snapshot.data!.docs;
-              data = data.sortedBy((a, b) =>
-                  b['p_wishlist'].length.compareTo(a['p_wishlist'].length));
+          ),
+          10.widthBox,
+        ],
+      ),
+      body: StreamBuilder(
+        stream: StoreServices.getProducts(currentUser!.uid),
+        builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
+          if (!snapshot.hasData) return loadingIndicator();
+          final data = snapshot.data!.docs;
+          return StreamBuilder(
+            stream: StoreServices.getOrders(currentUser!.uid),
+            builder: (context, AsyncSnapshot<QuerySnapshot> orderSnapshot) {
+              final orders = orderSnapshot.hasData
+                  ? orderSnapshot.data!.docs
+                  : const <QueryDocumentSnapshot>[];
+
+              // Every number on this screen is counted from the store's own
+              // documents. The previous version printed fixed placeholders.
+              final delivered =
+                  orders.where((o) => o['order_delivered'] == true).toList();
+              final sales = delivered.fold<int>(
+                  0, (sum, o) => sum + _asInt(o['total_amount']));
+              final ratings =
+                  data.map((p) => ratingOf(p)).whereType<double>().toList();
+              final rating = ratings.isEmpty
+                  ? "-"
+                  : (ratings.reduce((a, b) => a + b) / ratings.length)
+                      .toStringAsFixed(1);
+
+              final popular = data.where((p) => wishCountOf(p) > 0).toList()
+                ..sort((a, b) => wishCountOf(b).compareTo(wishCountOf(a)));
+
               return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
@@ -50,7 +67,9 @@ class HomeScreen extends StatelessWidget {
                             count: "${data.length}",
                             icon: icProducts),
                         dashboardButton(context,
-                            title: orders, count: "15", icon: icOrder),
+                            title: orders,
+                            count: "${orders.length}",
+                            icon: icOrder),
                       ],
                     ),
                     10.heightBox,
@@ -58,9 +77,11 @@ class HomeScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         dashboardButton(context,
-                            title: rating, count: "50", icon: icStar),
+                            title: rating, count: rating, icon: icStar),
                         dashboardButton(context,
-                            title: totalSales, count: "14", icon: icOrder),
+                            title: totalSales,
+                            count: "EG $sales",
+                            icon: icOrder),
                       ],
                     ),
                     10.heightBox,
@@ -69,38 +90,48 @@ class HomeScreen extends StatelessWidget {
                     boldText(text: popular, color: fontGrey, size: 16.0),
                     20.heightBox,
                     Expanded(
-                      child: ListView(
-                        physics: const BouncingScrollPhysics(),
-                        shrinkWrap: true,
-                        children: List.generate(
-                          data.length,
-                          (index) => data[index]['p_wishlist'].length == 0
-                              ? const SizedBox()
-                              : ListTile(
+                      child: popular.isEmpty
+                          ? Center(
+                              child: normalText(
+                                  text: "No wishlisted products yet",
+                                  color: fontGrey),
+                            )
+                          : ListView(
+                              physics: const BouncingScrollPhysics(),
+                              children: List.generate(
+                                popular.length,
+                                (index) => ListTile(
                                   onTap: () {
                                     Get.to(() => ProductDetails(
-                                          data: data[index],
+                                          data: popular[index],
                                         ));
                                   },
-                                  leading: Image.network(data[index][0],
-                                      width: 100,
-                                      height: 100,
-                                      fit: BoxFit.cover),
+                                  leading: productImage(popular[index],
+                                      width: 100, height: 100),
                                   title: boldText(
-                                      text: "${data[index]['p_name']}",
+                                      text: "${popular[index]['p_name']}",
                                       color: fontGrey),
                                   subtitle: normalText(
-                                      text: "EG ${data[index]['p_price']}",
+                                      text:
+                                          "EG ${popular[index]['p_price']}",
                                       color: fontGrey),
                                 ),
-                        ),
-                      ),
-                    )
+                              ),
+                            ),
+                    ),
                   ],
                 ),
               );
-            }
-          },
-        ));
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  static int _asInt(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse("${value ?? ''}") ?? 0;
   }
 }

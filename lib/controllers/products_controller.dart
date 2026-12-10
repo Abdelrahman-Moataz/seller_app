@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
 import '../models/category_model.dart';
+import 'package:emart_seller/services/product_helpers.dart';
 
 class ProductsController extends GetxController {
   var isLoading = false.obs;
@@ -62,35 +63,45 @@ class ProductsController extends GetxController {
     }
   }
 
+  /// Uploads the picked images and fills [pImagesLinks] with their download
+  /// URLs. The previous version added the URL back into the list it was
+  /// walking (throwing ConcurrentModificationError) and never filled the list
+  /// the save reads, so products were stored with no images at all.
   uploadImages() async {
     pImagesLinks.clear();
-    for (var item in pImgsList) {
-      if (item != null) {
+    final picked = List<dynamic>.from(pImgsList);
+    for (var item in picked) {
+      if (item is File) {
         var fileName = basename(item.path);
         var destination = 'images/vendors/${currentUser!.uid}/$fileName';
         Reference ref = FirebaseStorage.instance.ref().child(destination);
         await ref.putFile(item);
         var n = await ref.getDownloadURL();
-        pImgsList.add(n);
+        pImagesLinks.add(n);
       }
     }
   }
 
   uploadProducts(context) async {
     var store = fireStore.collection(productsCollection).doc();
+    final selectedColor =
+        productColorPalette[selectedColorIndex.value.clamp(0, productColorPalette.length - 1)];
     await store.set({
       'is_featured': false,
       'p_category': categoryValue.value,
       'p_subcategory': subCategoryValue.value,
-      'p_colors': FieldValue.arrayUnion([Colors.red.value, Colors.brown.value]),
-      'p_imgs': FieldValue.arrayUnion(pImagesLinks),
-      'p_wishList': FieldValue.arrayUnion([]),
+      'p_colors': [selectedColor],
+      'p_imgs': pImagesLinks,
+      // Same key the shopper app queries. It used to be written as
+      // 'p_wishList', which the shopper never reads.
+      'p_wishlist': <String>[],
       'p_desc': pDescController.text,
       'p_name': pNameController.text,
       'p_price': pPriceController.text,
       'p_quantity': pQuantityController.text,
       'p_seller': Get.find<HomeController>().userName,
-      'p_rating': "5.0",
+      // No ratings exist yet, so none is invented here.
+      'p_rating': "",
       'vendor_id': currentUser!.uid,
       "featured_id": '',
     });

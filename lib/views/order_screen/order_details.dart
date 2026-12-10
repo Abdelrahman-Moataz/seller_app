@@ -22,6 +22,7 @@ class _OrderDetailsState extends State<OrderDetails> {
     super.initState();
     controller.getOrders(widget.data);
     controller.confirmed.value = widget.data['order_confirmed'];
+    controller.paid.value = widget.data['payment_status'] == "paid";
     controller.onDelivery.value = widget.data['order_on_delivery'];
     controller.delivered.value = widget.data['order_delivered'];
   }
@@ -112,6 +113,19 @@ class _OrderDetailsState extends State<OrderDetails> {
                         },
                         title: boldText(text: "Delivered", color: fontGrey),
                       ),
+                      SwitchListTile(
+                        activeColor: green,
+                        value: controller.paid.value,
+                        onChanged: (value) {
+                          controller.paid.value = value;
+                          controller.changeStatus(
+                              title: "payment_status",
+                              status: value ? "paid" : "unpaid",
+                              docID: widget.data.id);
+                        },
+                        title: boldText(
+                            text: "Cash collected (paid)", color: fontGrey),
+                      ),
                     ],
                   )
                       .box
@@ -127,7 +141,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                 Column(
                   children: [
                     orderPlaceDetails(
-                        d1: "${widget.data}['order_code']",
+                        d1: "${widget.data['order_code']}",
                         d2: "${widget.data}['shipping_method']",
                         title1: "Order Code",
                         title2: "Shipping method"),
@@ -136,11 +150,11 @@ class _OrderDetailsState extends State<OrderDetails> {
                         d1: intl.DateFormat()
                             .add_yMd()
                             .format((widget.data['order_date'].toDate())),
-                        d2: widget.data['shipping_method'],
+                        d2: widget.data['payment_method'] ?? "Cash on Delivery",
                         title1: "Order Date",
                         title2: "Payment method"),
                     orderPlaceDetails(
-                        d1: "Unpaid",
+                        d1: widget.data['payment_status'] ?? "Unpaid",
                         d2: 'order placed',
                         title1: "Payment Status",
                         title2: "Delivery Status"),
@@ -161,7 +175,6 @@ class _OrderDetailsState extends State<OrderDetails> {
                               "${widget.data['order_by_address']}".text.make(),
                               "${widget.data['order_by_city']}".text.make(),
                               "${widget.data['order_by_state']}".text.make(),
-                              "${widget.data['order_by_phone']}".text.make(),
                               "${widget.data['order_by_phone']}".text.make(),
                               "${widget.data['order_by_postalCode']}"
                                   .text

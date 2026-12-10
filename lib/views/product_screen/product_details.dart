@@ -1,5 +1,6 @@
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/widgets/text_style.dart';
+import 'package:emart_seller/services/product_helpers.dart';
 
 class ProductDetails extends StatelessWidget {
   final dynamic data;
@@ -25,20 +26,23 @@ class ProductDetails extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            VxSwiper.builder(
-              autoPlay: true,
-              height: 350,
-              itemCount: data['p_imgs'].length,
-              aspectRatio: 16 / 9,
-              viewportFraction: 1.0,
-              itemBuilder: (context, index) {
-                return Image.network(
-                  data['p_imgs'][index],
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                );
-              },
-            ),
+            productImageCount(data) == 0
+                ? imagePlaceholder(width: double.infinity, height: 350)
+                : VxSwiper.builder(
+                    autoPlay: true,
+                    height: 350,
+                    itemCount: productImageCount(data),
+                    aspectRatio: 16 / 9,
+                    viewportFraction: 1.0,
+                    itemBuilder: (context, index) {
+                      return productImage(
+                        data,
+                        index: index,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      );
+                    },
+                  ),
             10.heightBox,
             Padding(
               padding: const EdgeInsets.all(8.0),
@@ -67,7 +71,7 @@ class ProductDetails extends StatelessWidget {
 
                   VxRating(
                     isSelectable: false,
-                    value: double.parse(data['p_rating']),
+                    value: ratingOf(data) ?? 0,
                     onRatingUpdate: (value) {},
                     normalColor: textfieldGrey,
                     selectionColor: golden,
@@ -92,11 +96,11 @@ class ProductDetails extends StatelessWidget {
                           ),
                           Row(
                             children: List.generate(
-                                3,
+                                productColors(data).length,
                                 (index) => VxBox()
                                         .size(40, 40)
                                         .roundedFull
-                                        .color(Color(data["p_colors"][index]))
+                                        .color(Color(productColors(data)[index]))
                                         .margin(const EdgeInsets.symmetric(
                                             horizontal: 4))
                                         .make()
