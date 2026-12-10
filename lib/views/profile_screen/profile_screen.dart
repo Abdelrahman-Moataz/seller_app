@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/auth_controller.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
@@ -21,6 +22,9 @@ class ProfileScreen extends StatelessWidget {
           automaticallyImplyLeading: false,
           title: boldText(text: settings, size: 16.0),
           actions: [
+            IconButton(
+                onPressed: toggleLanguage,
+                icon: const Icon(Icons.language)),
             IconButton(
                 onPressed: () {
                   Get.to(EditProfileScreen(

@@ -1,3 +1,4 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/home_screen/home.dart';
 
@@ -40,6 +41,14 @@ class _MyAppState extends State<MyApp> {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: appName,
+      locale: const Locale('ar'),
+      fallbackLocale: const Locale('en'),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: isLoggedIn ? const Home() : const LoginScreen(),
       theme: ThemeData(
         appBarTheme: const AppBarTheme(

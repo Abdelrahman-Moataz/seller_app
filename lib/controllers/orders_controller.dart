@@ -7,6 +7,7 @@ class OrderController extends GetxController {
   var paid = false.obs;
   var onDelivery = false.obs;
   var delivered = false.obs;
+  var returned = false.obs;
 
   getOrders(data) {
     orders.clear();

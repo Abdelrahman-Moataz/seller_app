@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/views/messages_screen/components/chat_bubble.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
@@ -92,7 +93,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 final docs = snapshot.data!.docs;
                 if (docs.isEmpty) {
                   return Center(
-                    child: normalText(text: "No messages yet", color: darkGrey),
+                    child: normalText(text: tr("No messages yet"), color: darkGrey),
                   );
                 }
                 return ListView.builder(
@@ -112,9 +113,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     controller: msgController,
                     textInputAction: TextInputAction.send,
                     onFieldSubmitted: (_) => _send(),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       isDense: true,
-                      hintText: "Enter message",
+                      hintText: tr("Enter message"),
                       border: OutlineInputBorder(
                           borderSide: BorderSide(color: purpleColor)),
                       focusedBorder: OutlineInputBorder(

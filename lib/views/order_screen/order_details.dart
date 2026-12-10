@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/orders_controller.dart';
 import 'package:emart_seller/widgets/our_button.dart';
@@ -25,6 +26,7 @@ class _OrderDetailsState extends State<OrderDetails> {
     controller.paid.value = widget.data['payment_status'] == "paid";
     controller.onDelivery.value = widget.data['order_on_delivery'];
     controller.delivered.value = widget.data['order_delivered'];
+    controller.returned.value = widget.data['order_returned'] ?? false;
   }
 
   @override
@@ -57,7 +59,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                       status: true,
                       docID: widget.data.id);
                 },
-                title: "Confirm Order"),
+                title: tr("Confirm Order")),
           ),
         ),
         body: Padding(
@@ -74,12 +76,12 @@ class _OrderDetailsState extends State<OrderDetails> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       boldText(
-                          text: "Order status", color: fontGrey, size: 16.0),
+                          text: tr("Order status"), color: fontGrey, size: 16.0),
                       SwitchListTile(
                         activeColor: green,
                         value: true,
                         onChanged: (value) {},
-                        title: boldText(text: "Placed", color: fontGrey),
+                        title: boldText(text: tr("Placed"), color: fontGrey),
                       ),
                       SwitchListTile(
                         activeColor: green,
@@ -87,7 +89,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                         onChanged: (value) {
                           controller.confirmed.value = value;
                         },
-                        title: boldText(text: "Confirmed", color: fontGrey),
+                        title: boldText(text: tr("Confirmed"), color: fontGrey),
                       ),
                       SwitchListTile(
                         activeColor: green,
@@ -99,7 +101,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                               status: value,
                               docID: widget.data.id);
                         },
-                        title: boldText(text: "On Delivery", color: fontGrey),
+                        title: boldText(text: tr("On Delivery"), color: fontGrey),
                       ),
                       SwitchListTile(
                         activeColor: green,
@@ -111,7 +113,20 @@ class _OrderDetailsState extends State<OrderDetails> {
                               status: value,
                               docID: widget.data.id);
                         },
-                        title: boldText(text: "Delivered", color: fontGrey),
+                        title: boldText(text: tr("Delivered"), color: fontGrey),
+                      ),
+                      SwitchListTile(
+                        activeColor: green,
+                        value: controller.returned.value,
+                        onChanged: (value) {
+                          controller.returned.value = value;
+                          controller.changeStatus(
+                              title: "order_returned",
+                              status: value,
+                              docID: widget.data.id);
+                        },
+                        title: boldText(
+                            text: tr("Returned"), color: fontGrey),
                       ),
                       SwitchListTile(
                         activeColor: green,
@@ -124,7 +139,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                               docID: widget.data.id);
                         },
                         title: boldText(
-                            text: "Cash collected (paid)", color: fontGrey),
+                            text: tr("Cash collected (paid)"), color: fontGrey),
                       ),
                     ],
                   )
@@ -167,9 +182,9 @@ class _OrderDetailsState extends State<OrderDetails> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              //"Shipping Address".text.fontFamily(semibold).make(),
+                              //tr("Shipping Address").text.fontFamily(semibold).make(),
                               boldText(
-                                  text: "Shipping Address", color: purpleColor),
+                                  text: tr("Shipping Address"), color: purpleColor),
                               "${widget.data['order_by_name']}".text.make(),
                               "${widget.data['order_by_email']}".text.make(),
                               "${widget.data['order_by_address']}".text.make(),
@@ -188,12 +203,12 @@ class _OrderDetailsState extends State<OrderDetails> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 boldText(
-                                    text: "Total Amount", color: purpleColor),
+                                    text: tr("Total Amount"), color: purpleColor),
                                 boldText(
                                     text: "EG ${widget.data['total_amount']}",
                                     color: red,
                                     size: 16.0),
-                                // "Total Amount".text.fontFamily(semibold).make(),
+                                // tr("Total Amount").text.fontFamily(semibold).make(),
                                 // "${data['total_amount']}".text.color(redColor).fontFamily(bold).make(),
                               ],
                             ),

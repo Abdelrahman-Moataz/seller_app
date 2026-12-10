@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/services/store_services.dart';
@@ -51,6 +52,13 @@ class HomeScreen extends StatelessWidget {
                   : (ratings.reduce((a, b) => a + b) / ratings.length)
                       .toStringAsFixed(1);
 
+              // Orders the buyer placed but the shop has not confirmed yet.
+              // The stream above is live, so this count updates on its own and
+              // the seller sees a new order without pulling to refresh.
+              final newOrders = orders
+                  .where((o) => o['order_placed'] == true && o['order_confirmed'] != true)
+                  .length;
+
               final popular = data.where((p) => wishCountOf(p) > 0).toList()
                 ..sort((a, b) => wishCountOf(b).compareTo(wishCountOf(a)));
 
@@ -59,6 +67,29 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (newOrders > 0) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: purpleColor,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.notifications_active,
+                                color: white, size: 18),
+                            8.widthBox,
+                            boldText(
+                                text: "$newOrders ${tr("New orders")}",
+                                color: white,
+                                size: 14.0),
+                          ],
+                        ),
+                      ),
+                      10.heightBox,
+                    ],
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
@@ -93,7 +124,7 @@ class HomeScreen extends StatelessWidget {
                       child: popular.isEmpty
                           ? Center(
                               child: normalText(
-                                  text: "No wishlisted products yet",
+                                  text: tr("No wishlisted products yet"),
                                   color: fontGrey),
                             )
                           : ListView(

@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/auth_controller.dart';
 import 'package:emart_seller/views/auth_screen/signup_screen.dart';
@@ -95,7 +96,7 @@ class LoginScreen extends StatelessWidget {
                               Get.to(() => const SignupScreen());
                             },
                             child: normalText(
-                              text: "Click here to SignUp",
+                              text: tr("Click here to SignUp"),
                               color: purpleColor,
                             ),
                           ),

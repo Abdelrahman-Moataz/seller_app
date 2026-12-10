@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'dart:io';
 
 import 'package:emart_seller/const/const.dart';
@@ -48,12 +49,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           imgUrl: controller.profileImageLink,
                         );
 
-                        VxToast.show(context, msg: "Updated");
+                        VxToast.show(context, msg: tr("Updated"));
                         controller.isLoading(false);
                       } else {
                         controller.profileImageLink =
                             controller.snapshotData['imageUrl'];
-                        VxToast.show(context, msg: "Wrong one");
+                        VxToast.show(context, msg: tr("Wrong one"));
                         controller.isLoading(false);
                       }
 
@@ -68,7 +69,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             imgUrl: controller.profileImageLink,
                             name: controller.nameController.text,
                             password: controller.newPassController.text);
-                        VxToast.show(context, msg: "Updated");
+                        VxToast.show(context, msg: tr("Updated"));
                       } else if (controller
                               .oldPassController.text.isEmptyOrNull &&
                           controller.newPassController.text.isEmptyOrNull) {
@@ -77,7 +78,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             name: controller.nameController.text,
                             password: controller.snapshotData['password']);
                       } else {
-                        VxToast.show(context, msg: "type password to proccess");
+                        VxToast.show(context, msg: tr("type password to proccess"));
                         controller.isLoading(false);
                       }
                     },
@@ -136,11 +137,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               Align(
                   alignment: Alignment.centerLeft,
-                  child: boldText(text: "Change your Password")),
+                  child: boldText(text: tr("Change your Password"))),
               10.heightBox,
               customTextField(
                   label: name,
-                  hint: "Type your name",
+                  hint: tr("Type your name"),
                   controller: controller.nameController),
               10.heightBox,
               customTextField(

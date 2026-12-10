@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
 import 'package:emart_seller/widgets/custom_textfield.dart';
@@ -32,7 +33,7 @@ class ShopSettings extends StatelessWidget {
                         shopMobile: controller.shopMobileController,
                         shopWebSite: controller.shopWebSiteController,
                       );
-                      VxToast.show(context, msg: "Shop details Updated");
+                      VxToast.show(context, msg: tr("Shop details Updated"));
                     },
                     child: normalText(
                       text: save,

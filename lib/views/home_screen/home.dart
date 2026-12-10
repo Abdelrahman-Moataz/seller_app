@@ -20,8 +20,8 @@ class Home extends StatelessWidget {
     ];
 
     var bottomNavbar = [
-      const BottomNavigationBarItem(
-          icon: Icon(
+      BottomNavigationBarItem(
+          icon: const Icon(
             Icons.home_outlined,
             size: 27,
           ),

@@ -1,3 +1,6 @@
+import 'package:flutter/gestures.dart';
+import 'package:emart_seller/views/legal_screen.dart';
+import 'package:emart_seller/l10n/tr.dart';
 import '../../const/const.dart';
 import '../../controllers/auth_controller.dart';
 import '../../widgets/custom_textfield.dart';
@@ -34,22 +37,22 @@ class _SignupScreenState extends State<SignupScreen> {
               () => Column(
                 children: [
                   customTextField(
-                      label: "Name",
+                      label: tr("Name"),
                       hint: nameHint,
                       controller: controller.nameController,
                       isPass: false),
                   customTextField(
-                      label: "Email",
+                      label: tr("Email"),
                       hint: emailHint,
                       controller: controller.emailController,
                       isPass: false),
                   customTextField(
-                      label: "Password",
+                      label: tr("Password"),
                       hint: passwordHint,
                       controller: controller.passwordController,
                       isPass: true),
                   customTextField(
-                      label: "Retype password",
+                      label: tr("Retype password"),
                       hint: passwordHint,
                       controller: controller.passwordRetypeController,
                       isPass: true),
@@ -69,13 +72,16 @@ class _SignupScreenState extends State<SignupScreen> {
                           10.widthBox,
                           Expanded(
                             child: RichText(
-                              text: const TextSpan(children: [
+                              text: TextSpan(children: [
                                 TextSpan(
-                                  text: "I agree to the ",
+                                  text: tr("I agree to the "),
                                   style: TextStyle(color: white),
                                 ),
                                 TextSpan(
-                                  text: "termsAndCon",
+                                  text: termsAndCon,
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () => Get.to(() =>
+                                        const LegalScreen(kind: 'terms')),
                                   style: TextStyle(color: white),
                                 ),
                                 TextSpan(
@@ -83,7 +89,10 @@ class _SignupScreenState extends State<SignupScreen> {
                                   style: TextStyle(color: white),
                                 ),
                                 TextSpan(
-                                  text: "privacyPolicy",
+                                  text: privacyPolicy,
+                                  recognizer: TapGestureRecognizer()
+                                    ..onTap = () => Get.to(() =>
+                                        const LegalScreen(kind: 'privacy')),
                                   style: TextStyle(color: white),
                                 ),
                               ]),
@@ -133,7 +142,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                     }
                                   },
                                   color: isCheck == true ? red : lightGrey,
-                                  title: "Sign up")
+                                  title: tr("Sign up"))
                               .box
                               .width(context.screenWidth - 50)
                               .make(),
@@ -143,9 +152,9 @@ class _SignupScreenState extends State<SignupScreen> {
                       //wrapping into gesture detector of velocity x
 
                       RichText(
-                        text: const TextSpan(children: [
+                        text: TextSpan(children: [
                           TextSpan(
-                              text: "Already Have An Account   ",
+                              text: tr("Already Have An Account   "),
                               style: TextStyle(
                                 color: white,
                               )),

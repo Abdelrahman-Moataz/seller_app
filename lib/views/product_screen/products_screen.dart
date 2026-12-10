@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/products_controller.dart';
 import 'package:emart_seller/services/store_services.dart';
@@ -95,10 +96,10 @@ class ProductScreen extends StatelessWidget {
                                       if (data[index]['is_featured'] == true) {
                                         controller
                                             .removeFeatured(data[index].id);
-                                        VxToast.show(context, msg: "Removed");
+                                        VxToast.show(context, msg: tr("Removed"));
                                       } else {
                                         controller.addFeatured(data[index].id);
-                                        VxToast.show(context, msg: "Added");
+                                        VxToast.show(context, msg: tr("Added"));
                                       }
                                       break;
                                     case 1:
@@ -106,7 +107,7 @@ class ProductScreen extends StatelessWidget {
                                     case 2:
                                       controller.removeProduct(data[index].id);
                                       VxToast.show(context,
-                                          msg: "Product removed");
+                                          msg: tr("Product removed"));
                                       break;
                                   }
                                 }),

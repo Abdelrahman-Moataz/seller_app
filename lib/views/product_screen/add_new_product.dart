@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/products_controller.dart';
 import 'package:emart_seller/widgets/custom_textfield.dart';
@@ -25,7 +26,7 @@ class AddProduct extends StatelessWidget {
               Icons.arrow_back,
             ),
           ),
-          title: boldText(text: "Add product", size: 16.0),
+          title: boldText(text: tr("Add product"), size: 16.0),
           actions: [
             controller.isLoading.value
                 ? loadingIndicator(circleColor: white)
@@ -51,23 +52,23 @@ class AddProduct extends StatelessWidget {
               children: [
                 customTextField(
                     hint: "BMW",
-                    label: "Product name",
+                    label: tr("Product name"),
                     controller: controller.pNameController),
                 10.heightBox,
                 customTextField(
-                    hint: "Nice product",
-                    label: "Description",
+                    hint: tr("Nice product"),
+                    label: tr("Description"),
                     isDesc: true,
                     controller: controller.pDescController),
                 10.heightBox,
                 customTextField(
                     hint: "EG 100",
-                    label: "Price",
+                    label: tr("Price"),
                     controller: controller.pPriceController),
                 10.heightBox,
                 customTextField(
                     hint: "20",
-                    label: "Quantity",
+                    label: tr("Quantity"),
                     controller: controller.pQuantityController),
                 10.heightBox,
                 productDropDown("Category", controller.categoryList,
@@ -77,7 +78,7 @@ class AddProduct extends StatelessWidget {
                     controller.subCategoryValue, controller),
                 10.heightBox,
                 const Divider(color: white),
-                boldText(text: "Choose product images"),
+                boldText(text: tr("Choose product images")),
                 10.heightBox,
                 Obx(
                   () => Row(
@@ -99,11 +100,11 @@ class AddProduct extends StatelessWidget {
                 ),
                 10.heightBox,
                 normalText(
-                    text: "First Image will be your display Image",
+                    text: tr("First Image will be your display Image"),
                     color: lightGrey),
                 const Divider(color: white),
                 10.heightBox,
-                boldText(text: "Choose product colors"),
+                boldText(text: tr("Choose product colors")),
                 10.heightBox,
                 Obx(
                   () => Wrap(

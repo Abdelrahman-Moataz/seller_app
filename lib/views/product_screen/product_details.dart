@@ -1,3 +1,4 @@
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 import 'package:emart_seller/services/product_helpers.dart';
@@ -91,8 +92,8 @@ class ProductDetails extends StatelessWidget {
                         children: [
                           SizedBox(
                             width: 100,
-                            child: boldText(text: "Color", color: fontGrey),
-                            //child: "Color: ".text.color(textfieldGrey).make(),
+                            child: boldText(text: tr("Color"), color: fontGrey),
+                            //child: tr("Color: ").text.color(textfieldGrey).make(),
                           ),
                           Row(
                             children: List.generate(
@@ -115,7 +116,7 @@ class ProductDetails extends StatelessWidget {
                         children: [
                           SizedBox(
                             width: 100,
-                            child: boldText(text: "Quantity", color: fontGrey),
+                            child: boldText(text: tr("Quantity"), color: fontGrey),
                           ),
                           normalText(
                               text: "${data['p_quantity']} items",
@@ -126,7 +127,7 @@ class ProductDetails extends StatelessWidget {
                   ).box.white.padding(const EdgeInsets.all(8)).make(),
                   const Divider(),
                   20.heightBox,
-                  boldText(text: "Description", color: fontGrey),
+                  boldText(text: tr("Description"), color: fontGrey),
 
                   10.heightBox,
                   normalText(text: "${data['p_desc']}", color: fontGrey),
