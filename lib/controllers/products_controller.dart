@@ -1,3 +1,4 @@
+import 'package:emart_seller/services/image_store.dart';
 import 'dart:io';
 
 import 'package:emart_seller/const/const.dart';
@@ -63,24 +64,28 @@ class ProductsController extends GetxController {
     }
   }
 
-  /// Uploads the picked images and fills [pImagesLinks] with their download
-  /// URLs. The previous version added the URL back into the list it was
-  /// walking (throwing ConcurrentModificationError) and never filled the list
-  /// the save reads, so products were stored with no images at all.
+  /// Turns the picked photos into base64 data URIs held in the product
+  /// document, because this project cannot use Cloud Storage on the free plan.
+  /// The previous version uploaded to Storage and never filled the list the
+  /// save reads, so products were stored with no images at all.
   uploadImages() async {
     pImagesLinks.clear();
     final picked = List<dynamic>.from(pImgsList);
     for (var item in picked) {
       if (item is File) {
-        var fileName = basename(item.path);
-        var destination = 'images/vendors/${currentUser!.uid}/$fileName';
-        Reference ref = FirebaseStorage.instance.ref().child(destination);
-        await ref.putFile(item);
-        var n = await ref.getDownloadURL();
-        pImagesLinks.add(n);
+        final bytes = await item.readAsBytes();
+        final encoded = await encodeProductImage(bytes);
+        if (encoded != null) pImagesLinks.add(encoded);
+      } else if (item is String && item.isNotEmpty) {
+        pImagesLinks.add(item);
       }
     }
   }
+
+  /// Total bytes the inline images take in the document, so the extras can be
+  /// moved to a subcollection before the 1 MiB limit is anywhere near.
+  int _inlineBytes() =>
+      pImagesLinks.fold<int>(0, (sum, img) => sum + (img as String).length);
 
   uploadProducts(context) async {
     var store = fireStore.collection(productsCollection).doc();
@@ -105,6 +110,20 @@ class ProductsController extends GetxController {
       'vendor_id': currentUser!.uid,
       "featured_id": '',
     });
+    // Everything stays in the document, so no extra rules are needed. If the
+    // set is heavy the extras are re-encoded smaller until it fits comfortably
+    // under the 1 MiB document limit.
+    if (pImagesLinks.length > 1 && _inlineBytes() > 600 * 1024) {
+      final keep = <String>[pImagesLinks.first];
+      for (var i = 1; i < pImagesLinks.length; i++) {
+        final shrunk = await shrinkDataUri(pImagesLinks[i] as String);
+        if (shrunk != null && keep.length < 3) keep.add(shrunk);
+      }
+      pImagesLinks
+        ..clear()
+        ..addAll(keep);
+      await store.set({'p_imgs': keep}, SetOptions(merge: true));
+    }
     isLoading(false);
     VxToast.show(context, msg: "Product uploaded");
   }

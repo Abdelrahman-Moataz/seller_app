@@ -1,5 +1,6 @@
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/controllers/products_controller.dart';
 import 'package:emart_seller/services/store_services.dart';
 import 'package:emart_seller/views/product_screen/add_new_product.dart';
@@ -47,8 +48,8 @@ class ProductScreen extends StatelessWidget {
                         onTap: () {
                           Get.to(() => ProductDetails(data: data[index]));
                         },
-                        leading: Image.network(data[index]['p_imgs'][0],
-                            width: 100, height: 100, fit: BoxFit.cover),
+                        leading: productImage(data[index],
+                            width: 100, height: 100),
                         title: boldText(
                             text: "${data[index]['p_name']}", color: fontGrey),
                         subtitle: Row(
