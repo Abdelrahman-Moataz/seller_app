@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "861641568873",
+    "project_id": "shaped-network-323300",
+    "storage_bucket": "shaped-network-323300.firebasestorage.app"
+  },
+  "configuration_version": "1",
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:861641568873:android:2b9aacfb942d9235ad68f8",
+        "android_client_info": {
+          "package_name": "com.ordbek.seller"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkteFhBbDc2xQnFKS7L0kj6TZFlONZtfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ]
+}

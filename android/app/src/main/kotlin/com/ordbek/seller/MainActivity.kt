@@ -1,4 +1,4 @@
-package com.shopdemo.seller
+package com.ordbek.seller
 
 import io.flutter.embedding.android.FlutterActivity
 
