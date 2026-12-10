@@ -16,9 +16,11 @@ class StoreServices {
   }
 
   static getOrders(uid) {
+    // Orders store their vendors in the 'vendors' array. This used to query
+    // 'vendor_id', a field orders never have, so a vendor saw no orders at all.
     return fireStore
         .collection(ordersCollection)
-        .where('vendor_id', arrayContains: uid)
+        .where('vendors', arrayContains: uid)
         .snapshots();
   }
 

@@ -4,6 +4,7 @@ class OrderController extends GetxController {
   var orders = [];
 
   var confirmed = false.obs;
+  var paid = false.obs;
   var onDelivery = false.obs;
   var delivered = false.obs;
 

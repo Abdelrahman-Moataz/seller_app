@@ -32,7 +32,9 @@ class AddProduct extends StatelessWidget {
                 : TextButton(
                     onPressed: () async {
                       controller.isLoading(true);
-                      controller.uploadImages();
+                      // The upload has to finish before the product is saved,
+                      // otherwise the saved image list is empty.
+                      await controller.uploadImages();
                       await controller.uploadProducts(context);
 
                       Get.back();
@@ -113,7 +115,7 @@ class AddProduct extends StatelessWidget {
                               alignment: Alignment.center,
                               children: [
                                 VxBox()
-                                    .color(Vx.randomPrimaryColor)
+                                    .color(Color(productColorPalette[index]))
                                     .roundedFull
                                     .size(50, 50)
                                     .make()
