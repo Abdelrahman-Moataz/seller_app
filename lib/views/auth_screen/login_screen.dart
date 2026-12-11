@@ -38,7 +38,11 @@ class LoginScreen extends StatelessWidget {
                       .padding(const EdgeInsets.all(8))
                       .make(),
                   10.widthBox,
-                  boldText(text: appName, size: 20.0),
+                  // The shop name can be long, and a Row does not wrap: without
+                  // this it overflowed the header on a narrow phone.
+                  Expanded(
+                    child: boldText(text: appName, size: 20.0),
+                  ),
                 ],
               ),
               40.heightBox,
@@ -79,8 +83,9 @@ class LoginScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        Align(
-                          alignment: Alignment.centerRight,
+                        // Two buttons side by side overflowed a narrow phone;
+                        // each takes half the width and wraps its label.
+                        Expanded(
                           child: TextButton(
                             onPressed: () {},
                             child: normalText(
@@ -89,8 +94,7 @@ class LoginScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Align(
-                          alignment: Alignment.centerLeft,
+                        Expanded(
                           child: TextButton(
                             onPressed: () {
                               Get.to(() => const SignupScreen());
