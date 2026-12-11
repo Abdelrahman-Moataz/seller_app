@@ -42,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     if (_uid == null) {
-      return const Scaffold(body: Center(child: Text('Sign in first')));
+      return Scaffold(body: Center(child: Text(tr('Sign in first'))));
     }
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
