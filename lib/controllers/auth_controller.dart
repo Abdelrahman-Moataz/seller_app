@@ -25,8 +25,10 @@ class AuthController extends GetxController {
     try {
       userCredential = await auth.signInWithEmailAndPassword(
           email: emailController.text, password: passwordController.text);
-    } on FirebaseAuthException catch (e) {
-      // One actionable sentence on the screen; the raw code goes to the log.
+    } catch (e) {
+      // Every failure, not only FirebaseAuthException: one actionable sentence
+      // on the screen, the raw error to the log. An uncaught error here would
+      // leave the button spinning with nothing said.
       authError.value = friendlyAuthError(e);
     }
     return userCredential;
@@ -54,7 +56,7 @@ class AuthController extends GetxController {
     try {
       userCredential = await auth.createUserWithEmailAndPassword(
           email: email, password: password);
-    } on FirebaseAuthException catch (e) {
+    } catch (e) {
       authError.value = friendlyAuthError(e);
     }
     return userCredential;
