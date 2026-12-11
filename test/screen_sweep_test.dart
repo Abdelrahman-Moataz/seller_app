@@ -6,6 +6,8 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_seller/l10n/tr.dart';
+import 'package:emart_seller/controllers/products_controller.dart';
+import 'package:emart_seller/controllers/profile_controller.dart';
 import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/auth_screen/signup_screen.dart';
 import 'package:emart_seller/views/home_screen/home_screen.dart';
@@ -13,6 +15,9 @@ import 'package:emart_seller/views/legal_screen.dart';
 import 'package:emart_seller/views/messages_screen/messages_screen.dart';
 import 'package:emart_seller/views/order_screen/order_screen.dart';
 import 'package:emart_seller/views/product_screen/products_screen.dart';
+import 'package:emart_seller/views/product_screen/add_new_product.dart';
+import 'package:emart_seller/views/profile_screen/edit_prfile_screen.dart';
+import 'package:emart_seller/views/shop_screen/shop_settings_screen.dart';
 import 'package:emart_seller/views/profile_screen/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -34,6 +39,9 @@ Widget _app(Widget child, Locale locale) => GetMaterialApp(
 final Map<String, Widget Function()> screens = <String, Widget Function()>{
   'sign in': () => const LoginScreen(),
   'sign up': () => const SignupScreen(),
+  'edit profile': () => const EditProfileScreen(userName: 'Demo shop'),
+  'add product': () => const AddProduct(),
+  'shop settings': () => const ShopSettings(),
   'dashboard': () => const HomeScreen(),
   'products': () => const ProductScreen(),
   'orders': () => const OrderScreen(),
@@ -45,6 +53,13 @@ final Map<String, Widget Function()> screens = <String, Widget Function()>{
 void main() {
   setUp(() {
     Get.testMode = true;
+    final ProfileController profile = Get.put(ProfileController());
+    profile.snapshotData = <String, dynamic>{
+      'imageUrl': '',
+      'email': 'seller@shopdemo.app',
+      'vendor_name': 'Demo shop',
+    };
+    Get.put(ProductsController());
   });
 
   for (final String locale in <String>['ar', 'en']) {

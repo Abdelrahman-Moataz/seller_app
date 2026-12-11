@@ -36,13 +36,19 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
+  /// The conversation, or a stream that reports why it could not be read: a
+  /// throw here would leave the screen blank instead of saying what is wrong.
   Stream<QuerySnapshot> _messages() {
-    return fireStore
-        .collection(chatsCollection)
-        .doc(chatDocId)
-        .collection(messagesCollection)
-        .orderBy('created_on', descending: false)
-        .snapshots();
+    try {
+      return fireStore
+          .collection(chatsCollection)
+          .doc(chatDocId)
+          .collection(messagesCollection)
+          .orderBy('created_on', descending: false)
+          .snapshots();
+    } catch (e) {
+      return Stream<QuerySnapshot>.error(e);
+    }
   }
 
   Future<void> _send() async {
@@ -89,6 +95,16 @@ class _ChatScreenState extends State<ChatScreen> {
             child: StreamBuilder(
               stream: _messages(),
               builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: normalText(
+                          text: tr("The messages could not load"),
+                          color: darkGrey),
+                    ),
+                  );
+                }
                 if (!snapshot.hasData) return loadingIndicator();
                 final docs = snapshot.data!.docs;
                 if (docs.isEmpty) {
@@ -96,11 +112,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: normalText(text: tr("No messages yet"), color: darkGrey),
                   );
                 }
-                return ListView.builder(
-                  padding: const EdgeInsets.all(8),
-                  itemCount: docs.length,
-                  itemBuilder: (context, index) => chatBubble(docs[index]),
-                );
+                return ChatMessageList(docs: docs);
               },
             ),
           ),
@@ -133,5 +145,41 @@ class _ChatScreenState extends State<ChatScreen> {
         ],
       ),
     );
+  }
+}
+
+/// The conversation, newest message at the bottom.
+///
+/// The list is reversed: it opens at the newest message and stays there when a
+/// new one arrives or the keyboard opens.
+class ChatMessageList extends StatelessWidget {
+  const ChatMessageList({Key? key, required this.docs}) : super(key: key);
+
+  final List<QueryDocumentSnapshot> docs;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? myUid = signedInUid();
+    return ListView.builder(
+      reverse: true,
+      padding: const EdgeInsets.all(8),
+      itemCount: docs.length,
+      itemBuilder: (context, index) {
+        final dynamic data = docs[docs.length - 1 - index];
+        return chatBubble(data, isMine: data['uid'] == myUid);
+      },
+    );
+  }
+}
+
+/// The signed-in vendor's id, or null when there is no session to read.
+///
+/// A signed-out app must not crash the conversation: `currentUser` itself
+/// throws when Firebase has not started.
+String? signedInUid() {
+  try {
+    return currentUser?.uid;
+  } catch (_) {
+    return null;
   }
 }

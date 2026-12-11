@@ -30,7 +30,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     return Obx(
       () => Scaffold(
-        resizeToAvoidBottomInset: false,
         backgroundColor: purpleColor,
         appBar: AppBar(
           title: boldText(
@@ -98,8 +97,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
           ],
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(8.0),
+        // The form scrolls: the field being typed into moves above the
+        // keyboard instead of disappearing behind it.
+        body: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.only(
+              left: 8,
+              right: 8,
+              top: 8,
+              bottom: 8 + MediaQuery.of(context).viewInsets.bottom),
           child: Column(
             children: [
               /// if data image url and controller path is empty

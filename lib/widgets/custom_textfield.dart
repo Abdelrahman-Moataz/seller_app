@@ -2,6 +2,13 @@ import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 
+/// How far a field scrolls itself clear of the keyboard when it takes focus.
+///
+/// Every form uses this, so a field near the bottom of a long form is never
+/// left behind the keyboard.
+EdgeInsets keyboardScrollPadding(BuildContext context) =>
+    EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 20);
+
 Widget customTextField(
     {label, hint, controller, isDesc = false, isPass = false, color = white}) {
   return _FieldBody(
@@ -46,6 +53,7 @@ class _FieldBodyState extends State<_FieldBody> {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: widget.controller,
+      scrollPadding: keyboardScrollPadding(context),
       obscureText: widget.isPass && _hidden,
       style: const TextStyle(color: white),
       maxLines: widget.isDesc ? 4 : 1,

@@ -27,10 +27,16 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: purpleColor,
-      resizeToAvoidBottomInset: false,
-      body: Center(
-        child: Column(
-          children: [
+      // The keyboard shrinks the body instead of covering the form, and the
+      // form scrolls, so the field being typed into stays above it.
+      body: SafeArea(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom),
+          child: Center(
+            child: Column(
+              children: [
             (context.screenHeight * 0.1).heightBox,
             10.heightBox,
             "Join the $appName".text.white.size(18).make(),
@@ -182,7 +188,9 @@ class _SignupScreenState extends State<SignupScreen> {
                   .shadowSm
                   .make(),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

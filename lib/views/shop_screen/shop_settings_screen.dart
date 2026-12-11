@@ -41,8 +41,17 @@ class ShopSettings extends StatelessWidget {
                   ),
           ],
         ),
-        body: Column(
-          children: [
+        // The form scrolls: the field being typed into moves above the
+        // keyboard instead of disappearing behind it.
+        body: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.only(
+              left: 8,
+              right: 8,
+              top: 8,
+              bottom: 8 + MediaQuery.of(context).viewInsets.bottom),
+          child: Column(
+            children: [
             customTextField(
               label: shopName,
               hint: nameHint,
@@ -74,6 +83,7 @@ class ShopSettings extends StatelessWidget {
               controller: controller.shopDescController,
             ),
           ],
+          ),
         ),
       ),
     );

@@ -3,15 +3,18 @@ import 'package:emart_seller/widgets/text_style.dart';
 import 'package:intl/intl.dart' as intl;
 
 /// One message in a conversation. Aligned right when this device sent it.
-Widget chatBubble(dynamic data) {
-  final bool mine = data['uid'] == currentUser!.uid;
+Widget chatBubble(dynamic data, {bool isMine = false}) {
+  final bool mine = isMine;
   final dynamic createdOn = data['created_on'];
   final String time = createdOn == null
       ? ""
       : intl.DateFormat("h:mma").format(createdOn.toDate());
 
   return Align(
-    alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+    // End and start, not left and right: in Arabic the whole row mirrors, and
+    // this vendor's own replies swap sides with it.
+    alignment:
+        mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
     child: Container(
       padding: const EdgeInsets.all(12),
       margin: const EdgeInsets.only(bottom: 8),

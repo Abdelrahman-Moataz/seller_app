@@ -122,6 +122,7 @@ const Map<String, String> arStrings = <String, String>{
   "No orders yet!": "لا توجد طلبات بعد!",
   "No messages yet!": "لا توجد رسائل بعد!",
   "No messages yet": "لا توجد رسائل بعد!",
+  "The messages could not load": "تعذر تحميل الرسائل",
   "No favorites yet!": "لا توجد مفضلات بعد!",
   "No products found": "لا توجد منتجات",
   "No products found!": "لا توجد منتجات",

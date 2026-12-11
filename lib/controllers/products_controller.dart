@@ -24,7 +24,9 @@ class ProductsController extends GetxController {
   var subCategoryList = <String>[].obs;
   List<Category> category = [];
   var pImagesLinks = [];
-  var pImgsList = List<dynamic>.generate(3, (index) => null);
+  // Observable: the three thumbnails have to appear as soon as a photo is
+  // picked, and a plain list never tells the screen to rebuild.
+  var pImgsList = List<dynamic>.generate(3, (index) => null).obs;
 
   var categoryValue = "".obs;
   var subCategoryValue = "".obs;
