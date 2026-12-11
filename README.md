@@ -24,10 +24,18 @@ the security rules in the shopper repo (`firestore.rules`), not by the key.
 ## Demo data
 
 The demo shop ("Shop Demo Store") lives in the same database and was seeded the way a
-vendor would: a real vendor account (`seller@shopdemo.app`), 21 products owned by
-that account, and six orders in different states placed by a demo shopper
-account (`buyer@shopdemo.app`). Passwords for both demo accounts are held in the
-vault; rotate them before this is used by anyone real.
+vendor would: a real vendor account (`seller@shopdemo.app`), 35 products across
+seven sections owned by that account, and orders in different states placed by a
+demo shopper account (`buyer@shopdemo.app`).
+
+Passwords are never written in this repository. The demo shopper's password lives
+in the vault entry "Shop Demo buyer (buyer@shopdemo.app)" and the vendor's in
+"Shop Demo seller (seller@shopdemo.app)"; ask the vault for them, do not paste
+them into notes. Rotate both before this is used by anyone real.
+
+Automated checks sign in as `qa.shopper@shopdemo.app`, a separate QA shopper
+account that owns two orders of its own, so the demo accounts' passwords are
+never needed by a script.
 
 ## Download the app
 
