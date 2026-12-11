@@ -3,13 +3,22 @@ import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/auth_controller.dart';
 import 'package:emart_seller/views/auth_screen/signup_screen.dart';
 import 'package:emart_seller/views/home_screen/home.dart';
+import 'package:emart_seller/widgets/auth_error_banner.dart';
 import 'package:emart_seller/widgets/our_button.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 
 import '../../widgets/loading_indecator.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  /// The password starts hidden; the eye control switches it.
+  bool _hidden = true;
 
   @override
   Widget build(BuildContext context) {
@@ -66,19 +75,34 @@ class LoginScreen extends StatelessWidget {
                     ),
                     10.heightBox,
                     TextFormField(
-                      obscureText: true,
+                      obscureText: _hidden,
                       controller: controller.passwordController,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         filled: true,
                         fillColor: textfieldGrey,
-                        prefixIcon: Icon(
+                        prefixIcon: const Icon(
                           Icons.lock,
                           color: purpleColor,
+                        ),
+                        suffixIcon: IconButton(
+                          key: const Key('password-visibility-toggle'),
+                          tooltip: _hidden
+                              ? tr('Show password')
+                              : tr('Hide password'),
+                          constraints: const BoxConstraints(
+                              minWidth: 48, minHeight: 48),
+                          icon: Icon(
+                            _hidden ? Icons.visibility_off : Icons.visibility,
+                            color: purpleColor,
+                          ),
+                          onPressed: () => setState(() => _hidden = !_hidden),
                         ),
                         hintText: passwordHint,
                         border: InputBorder.none,
                       ),
                     ),
+                    // The failure, in words a vendor can act on.
+                    AuthErrorBanner(message: controller.authError.value),
                     10.heightBox,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,

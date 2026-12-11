@@ -2,6 +2,7 @@ import 'package:emart_seller/services/image_store.dart';
 import 'dart:io';
 
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/auth_errors.dart';
 import 'package:emart_seller/controllers/home_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
@@ -60,7 +61,7 @@ class ProductsController extends GetxController {
         pImgsList[index] = File(img.path);
       }
     } catch (e) {
-      VxToast.show(context, msg: e.toString());
+      VxToast.show(context, msg: friendlyError(e));
     }
   }
 

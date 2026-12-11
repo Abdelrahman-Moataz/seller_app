@@ -2,6 +2,7 @@ import 'package:emart_seller/services/image_store.dart';
 import 'dart:io';
 
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/auth_errors.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
@@ -16,6 +17,9 @@ class ProfileController extends GetxController {
   var nameController = TextEditingController();
   var oldPassController = TextEditingController();
   var newPassController = TextEditingController();
+
+  /// The last password-change failure, already phrased for a person.
+  var passwordError = Rxn<String>();
 
   /// shop controllers
 
@@ -72,14 +76,22 @@ class ProfileController extends GetxController {
     isLoading(false);
   }
 
-  changeAuthPassword({email, password, newPassword}) async {
+  /// Changes the password through Firebase Auth: re-authenticate with the
+  /// current one, then set the new one. Both steps are awaited and the failure
+  /// is returned in words, so the screen can show it instead of it vanishing
+  /// into a print().
+  Future<String?> changeAuthPassword({email, password, newPassword}) async {
+    if ('$newPassword'.trim().length < 6) {
+      return AuthMessages.weakPassword();
+    }
     final cred = EmailAuthProvider.credential(email: email, password: password);
-
-    await currentUser!.reauthenticateWithCredential(cred).then((value) {
-      currentUser!.updatePassword(newPassword);
-    }).catchError((error) {
-      print(error.toString());
-    });
+    try {
+      await currentUser!.reauthenticateWithCredential(cred);
+      await currentUser!.updatePassword(newPassword);
+      return null;
+    } catch (e) {
+      return friendlyAuthError(e);
+    }
   }
 
   updateShop({shopName, shopAddress, shopMobile, shopWebSite, shopDesc}) async {

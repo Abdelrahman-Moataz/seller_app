@@ -6,6 +6,7 @@ import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
 
+import '../../widgets/auth_error_banner.dart';
 import '../../widgets/custom_textfield.dart';
 import '../../widgets/text_style.dart';
 
@@ -59,28 +60,36 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         controller.isLoading(false);
                       }
 
-                      /// if all password matched data base
-                      if (controller.snapshotData['password'] ==
-                          controller.oldPassController.text) {
-                        await controller.changeAuthPassword(
-                            email: controller.snapshotData['email'],
-                            password: controller.oldPassController.text,
-                            newPassword: controller.newPassController.text);
+                      // A password change goes through Firebase Auth: the old
+                      // password is checked there, not against a copy in the
+                      // database. Both fields empty means the name or the photo
+                      // is being saved on its own.
+                      final bool wantsPassword =
+                          controller.oldPassController.text.isNotEmpty ||
+                              controller.newPassController.text.isNotEmpty;
+                      controller.passwordError.value = null;
+                      if (!wantsPassword) {
                         await controller.updateProfile(
                             imgUrl: controller.profileImageLink,
-                            name: controller.nameController.text,
-                            password: controller.newPassController.text);
-                        VxToast.show(context, msg: tr("Updated"));
-                      } else if (controller
-                              .oldPassController.text.isEmptyOrNull &&
-                          controller.newPassController.text.isEmptyOrNull) {
-                        await controller.updateProfile(
-                            imgUrl: controller.profileImageLink,
-                            name: controller.nameController.text,
-                            password: controller.snapshotData['password']);
+                            name: controller.nameController.text);
                       } else {
-                        VxToast.show(context, msg: tr("type password to proccess"));
-                        controller.isLoading(false);
+                        final String? error =
+                            await controller.changeAuthPassword(
+                                email: controller.snapshotData['email'],
+                                password: controller.oldPassController.text,
+                                newPassword: controller.newPassController.text);
+                        if (error == null) {
+                          await controller.updateProfile(
+                              imgUrl: controller.profileImageLink,
+                              name: controller.nameController.text);
+                          controller.oldPassController.clear();
+                          controller.newPassController.clear();
+                          VxToast.show(context, msg: tr("Updated"));
+                        } else {
+                          // In words, under the fields. Never the raw error.
+                          controller.passwordError.value = error;
+                          controller.isLoading(false);
+                        }
                       }
                     },
                     child: normalText(
@@ -144,12 +153,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               customTextField(
                   label: password,
                   hint: passwordHint,
-                  controller: controller.oldPassController),
+                  controller: controller.oldPassController,
+                  isPass: true),
               10.heightBox,
               customTextField(
                   label: confirmPassword,
                   hint: passwordHint,
-                  controller: controller.newPassController),
+                  controller: controller.newPassController,
+                  isPass: true),
+              AuthErrorBanner(message: controller.passwordError.value),
             ],
           ),
         ),

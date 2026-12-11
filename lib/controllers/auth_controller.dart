@@ -1,7 +1,12 @@
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/auth_errors.dart';
 
 class AuthController extends GetxController {
   var isLoading = false.obs;
+
+  /// The last auth failure, already phrased for a person. Null when there is
+  /// nothing to show under the fields.
+  var authError = Rxn<String>();
 
   ///text controller
 
@@ -15,12 +20,14 @@ class AuthController extends GetxController {
 
   Future<UserCredential?> loginMethod({context}) async {
     UserCredential? userCredential;
+    authError.value = null;
 
     try {
       userCredential = await auth.signInWithEmailAndPassword(
           email: emailController.text, password: passwordController.text);
     } on FirebaseAuthException catch (e) {
-      VxToast.show(context, msg: e.toString());
+      // One actionable sentence on the screen; the raw code goes to the log.
+      authError.value = friendlyAuthError(e);
     }
     return userCredential;
   }
@@ -42,12 +49,13 @@ class AuthController extends GetxController {
 
   Future<UserCredential?> signupMethod({email, password, context}) async {
     UserCredential? userCredential;
+    authError.value = null;
 
     try {
       userCredential = await auth.createUserWithEmailAndPassword(
           email: email, password: password);
     } on FirebaseAuthException catch (e) {
-      VxToast.show(context, msg: e.toString());
+      authError.value = friendlyAuthError(e);
     }
     return userCredential;
   }
@@ -58,7 +66,7 @@ class AuthController extends GetxController {
     try {
       await auth.signOut();
     } catch (e) {
-      VxToast.show(context, msg: e.toString());
+      VxToast.show(context, msg: friendlyError(e));
     }
   }
 }

@@ -3,6 +3,8 @@ import 'package:emart_seller/views/legal_screen.dart';
 import 'package:emart_seller/l10n/tr.dart';
 import '../../const/const.dart';
 import '../../controllers/auth_controller.dart';
+import '../../services/auth_errors.dart';
+import '../../widgets/auth_error_banner.dart';
 import '../../widgets/custom_textfield.dart';
 import '../../widgets/our_button.dart';
 import '../home_screen/home.dart';
@@ -102,6 +104,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
 
                       5.heightBox,
+                      AuthErrorBanner(message: controller.authError.value),
                       //ourButton().box.width(context.screenWidth - 50).make(),
 
                       controller.isLoading.value
@@ -135,8 +138,8 @@ class _SignupScreenState extends State<SignupScreen> {
                                         });
                                       } catch (e) {
                                         auth.signOut();
-                                        VxToast.show(context,
-                                            msg: e.toString());
+                                        controller.authError.value =
+                                            friendlyAuthError(e);
                                         controller.isLoading(false);
                                       }
                                     }

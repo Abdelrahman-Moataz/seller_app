@@ -1,29 +1,84 @@
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 
 Widget customTextField(
     {label, hint, controller, isDesc = false, isPass = false, color = white}) {
-  return TextFormField(
+  return _FieldBody(
+    label: label,
+    hint: hint,
     controller: controller,
-    obscureText: isPass,
-    style: const TextStyle(color: white),
-    maxLines: isDesc ? 4 : 1,
-    decoration: InputDecoration(
-        isDense: true,
-        label: normalText(text: label),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: color),
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: color),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: color),
-        ),
-        hintText: hint,
-        hintStyle: const TextStyle(color: lightGrey)),
+    isDesc: isDesc == true,
+    isPass: isPass == true,
+    color: color,
   );
+}
+
+/// A password field gets an eye control inside it: tapping shows the text,
+/// tapping again hides it. It is the field's suffix, so it sits on the trailing
+/// side in both Arabic and English, with a full 48x48 touch target.
+class _FieldBody extends StatefulWidget {
+  final dynamic label;
+  final dynamic hint;
+  final dynamic controller;
+  final bool isDesc;
+  final bool isPass;
+  final Color color;
+
+  const _FieldBody(
+      {Key? key,
+      this.label,
+      this.hint,
+      this.controller,
+      this.isDesc = false,
+      this.isPass = false,
+      this.color = white})
+      : super(key: key);
+
+  @override
+  State<_FieldBody> createState() => _FieldBodyState();
+}
+
+class _FieldBodyState extends State<_FieldBody> {
+  late bool _hidden = widget.isPass;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: widget.controller,
+      obscureText: widget.isPass && _hidden,
+      style: const TextStyle(color: white),
+      maxLines: widget.isDesc ? 4 : 1,
+      decoration: InputDecoration(
+          isDense: true,
+          label: normalText(text: widget.label),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: widget.color),
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: widget.color),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: widget.color),
+          ),
+          hintText: widget.hint,
+          hintStyle: const TextStyle(color: lightGrey),
+          suffixIcon: widget.isPass
+              ? IconButton(
+                  key: const Key('password-visibility-toggle'),
+                  tooltip: _hidden ? tr('Show password') : tr('Hide password'),
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
+                  icon: Icon(
+                    _hidden ? Icons.visibility_off : Icons.visibility,
+                    color: lightGrey,
+                  ),
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                )
+              : null),
+    );
+  }
 }
