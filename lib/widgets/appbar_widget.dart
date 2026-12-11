@@ -1,6 +1,7 @@
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:emart_seller/services/dates.dart';
 
 AppBar appBarWidget(title) {
   return AppBar(
@@ -10,9 +11,7 @@ AppBar appBarWidget(title) {
     actions: [
       Center(
         child: boldText(
-          text: intl.DateFormat('EEE, MMM d, ' 'yy').format(
-            DateTime.now(),
-          ),
+          text: formatLongDate(DateTime.now()),
           color: purpleColor,
         ),
       ),

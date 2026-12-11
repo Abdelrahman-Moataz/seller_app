@@ -6,6 +6,7 @@ import 'package:emart_seller/widgets/text_style.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'componens/order_place.dart';
+import 'package:emart_seller/services/dates.dart';
 
 class OrderDetails extends StatefulWidget {
   final dynamic data;
@@ -162,9 +163,7 @@ class _OrderDetailsState extends State<OrderDetails> {
                         title2: "Shipping method"),
                     orderPlaceDetails(
                         //d1: DateTime.now(),
-                        d1: intl.DateFormat()
-                            .add_yMd()
-                            .format((widget.data['order_date'].toDate())),
+                        d1: formatDate(widget.data['order_date']),
                         d2: widget.data['payment_method'] ?? "Cash on Delivery",
                         title1: "Order Date",
                         title2: "Payment method"),

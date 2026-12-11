@@ -5,6 +5,7 @@ import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/services/auth_errors.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
+import 'package:emart_seller/services/data_errors.dart';
 
 class ProfileController extends GetxController {
   Map<String, dynamic> snapshotData = <String, dynamic>{};
@@ -36,7 +37,7 @@ class ProfileController extends GetxController {
       if (img == null) return;
       profileImPath.value = img.path;
     } on PlatformException catch (e) {
-      VxToast.show(context, msg: e.toString());
+      VxToast.show(context, msg: friendlyDataError(e));
     }
   }
 

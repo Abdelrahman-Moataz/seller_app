@@ -1,14 +1,13 @@
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:emart_seller/services/dates.dart';
 
 /// One message in a conversation. Aligned right when this device sent it.
 Widget chatBubble(dynamic data, {bool isMine = false}) {
   final bool mine = isMine;
   final dynamic createdOn = data['created_on'];
-  final String time = createdOn == null
-      ? ""
-      : intl.DateFormat("h:mma").format(createdOn.toDate());
+  final String time = formatTime(createdOn);
 
   return Align(
     // End and start, not left and right: in Arabic the whole row mirrors, and

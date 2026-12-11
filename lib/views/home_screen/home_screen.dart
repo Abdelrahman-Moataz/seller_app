@@ -7,6 +7,7 @@ import 'package:emart_seller/views/product_screen/product_details.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
 import 'package:emart_seller/widgets/stat_card.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:emart_seller/services/dates.dart';
 
 /// The dashboard. [HomeScreen] subscribes to the store's documents;
 /// [DashboardBody] draws them, so the layout can also be rendered with sample
@@ -116,7 +117,7 @@ class DashboardBody extends StatelessWidget {
     final List<double> daySales = List<double>.filled(7, 0);
     final List<String> dayLabels = List<String>.generate(
       7,
-      (i) => intl.DateFormat('E').format(now.subtract(Duration(days: 6 - i))),
+      (i) => formatWeekdayShort(now.subtract(Duration(days: 6 - i))),
     );
     for (final Map<String, dynamic> o in orders) {
       final DateTime? when = _date(o['order_date']);
@@ -146,7 +147,7 @@ class DashboardBody extends StatelessWidget {
                   ),
                   2.heightBox,
                   Text(
-                    intl.DateFormat('EEEE، d MMMM').format(now),
+                    formatLongDate(now),
                     style: TextStyle(fontSize: 12, color: fontGrey),
                   ),
                 ],

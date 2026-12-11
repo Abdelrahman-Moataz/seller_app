@@ -3,6 +3,7 @@ import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/views/messages_screen/components/chat_bubble.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
 import 'package:emart_seller/widgets/text_style.dart';
+import 'package:emart_seller/services/data_errors.dart';
 
 /// One conversation between a shopper and this shop.
 ///
@@ -70,7 +71,7 @@ class _ChatScreenState extends State<ChatScreen> {
         'uid': currentUser!.uid,
       });
     } catch (e) {
-      VxToast.show(context, msg: e.toString());
+      VxToast.show(context, msg: friendlyDataError(e));
     } finally {
       if (mounted) setState(() => sending = false);
     }

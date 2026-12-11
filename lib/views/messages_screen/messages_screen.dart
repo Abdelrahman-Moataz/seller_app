@@ -5,6 +5,7 @@ import 'package:emart_seller/widgets/text_style.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'chat_screen.dart';
+import 'package:emart_seller/services/dates.dart';
 
 class MessagesScreen extends StatelessWidget {
   const MessagesScreen({Key? key}) : super(key: key);
@@ -38,10 +39,7 @@ class MessagesScreen extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   child: Column(
                     children: List.generate(data.length, (index) {
-                      var t = data[index]['created_on'] == null
-                          ? DateTime.now()
-                          : data[index]['created_on'].toDate();
-                      var time = intl.DateFormat("h:mma").format(t);
+                      var time = formatTime(data[index]['created_on']);
                       return ListTile(
                         onTap: () {
                           // The chat document id and the shopper's name are

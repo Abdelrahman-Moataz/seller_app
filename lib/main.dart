@@ -3,9 +3,12 @@ import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/home_screen/home.dart';
 
 import 'const/const.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Arabic month and day names for every date on screen.
+  await initializeDateFormatting('ar', null);
   await Firebase.initializeApp();
   runApp(const MyApp());
 }
