@@ -29,8 +29,8 @@ class StoreApi {
   }
 
   static Stream<List<Map<String, dynamic>>> _productsFromFirestore(String uid) =>
-      StoreServices.getProducts(uid).map(toDocs);
+      StoreServices.getProducts(uid).map<List<Map<String, dynamic>>>(toDocs);
 
   static Stream<List<Map<String, dynamic>>> _ordersFromFirestore(String uid) =>
-      StoreServices.getOrders(uid).map(toDocs);
+      StoreServices.getOrders(uid).map<List<Map<String, dynamic>>>(toDocs);
 }

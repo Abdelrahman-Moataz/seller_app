@@ -45,11 +45,12 @@ class ProfileScreen extends StatelessWidget {
         body: FutureBuilder(
           future: StoreServices.getProfile(currentUser!.uid),
           builder:
-              (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+              (BuildContext context,
+               AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snapshot) {
             if (!snapshot.hasData) {
               return loadingIndicator();
             } else {
-              controller.snapshotData = snapshot.data!.docs[0];
+              controller.snapshotData = snapshot.data!.data() ?? <String, dynamic>{};
               return Column(
                 children: [
                   ListTile(

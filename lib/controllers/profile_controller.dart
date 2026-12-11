@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
 class ProfileController extends GetxController {
-  late QueryDocumentSnapshot snapshotData;
+  Map<String, dynamic> snapshotData = <String, dynamic>{};
   var profileImPath = ''.obs;
   var profileImageLink = '';
   var isLoading = false.obs;
