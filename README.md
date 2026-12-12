@@ -43,4 +43,4 @@ The Android APK is built from `main` by GitHub Actions on every push and attache
 
 https://github.com/Abdelrahman-Moataz/seller_app/releases/download/apk-latest/ordbek-seller.apk
 
-It is signed with the debug key, so it installs on any phone for testing. The app opens in Arabic with an English toggle in the settings screen, and checkout is cash on delivery only.
+It is signed with the release key held in the `ORDBEK_KEYSTORE_B64` repository secret, so every build carries the same certificate and installs over the previous one. Without that secret the workflow still builds, but on a debug key made fresh on the build machine, and that APK will not install over an older one. The app opens in Arabic with an English toggle in the settings screen, and checkout is cash on delivery only.
