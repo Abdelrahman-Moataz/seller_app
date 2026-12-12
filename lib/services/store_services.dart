@@ -23,6 +23,23 @@ class StoreServices {
         .snapshots();
   }
 
+  /// Every review of this vendor's products, for the dashboard average.
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getReviews(String uid) {
+    return fireStore
+        .collection(reviewsCollection)
+        .where('vendor_id', isEqualTo: uid)
+        .snapshots();
+  }
+
+  /// The reviews of one product, newest first.
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getProductReviews(
+      String productId) {
+    return fireStore
+        .collection(reviewsCollection)
+        .where('product_id', isEqualTo: productId)
+        .snapshots();
+  }
+
   static Stream<QuerySnapshot<Map<String, dynamic>>> getProducts(String uid) {
     return fireStore
         .collection(productsCollection)

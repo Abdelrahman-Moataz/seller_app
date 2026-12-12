@@ -21,6 +21,9 @@ void main() {
     StoreApi.orders = (String uid) => Stream<List<Map<String, dynamic>>>.value(
           <Map<String, dynamic>>[],
         );
+    StoreApi.reviews = (String uid) => Stream<List<Map<String, dynamic>>>.value(
+          <Map<String, dynamic>>[],
+        );
   });
 
   testWidgets('after sign-in the dashboard paints content',

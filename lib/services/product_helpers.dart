@@ -75,6 +75,34 @@ int wishCountOf(dynamic data) {
   return raw is List ? raw.length : 0;
 }
 
+/// A rating as a whole number from whatever was stored, or 0 when it is not a
+/// rating at all.
+int ratingValue(dynamic raw) {
+  if (raw is int) return raw;
+  if (raw is double) return raw.round();
+  if (raw is String) {
+    final String text = raw.trim();
+    final int dot = text.indexOf('.');
+    return int.tryParse(dot < 0 ? text : text.substring(0, dot)) ?? 0;
+  }
+  return 0;
+}
+
+/// The average of a set of review documents, or null when there are none.
+/// Null is not zero: the dashboard shows a dash rather than a bad score.
+double? averageOfReviews(Iterable<dynamic> reviews) {
+  int total = 0;
+  int count = 0;
+  for (final dynamic review in reviews) {
+    final int value = ratingValue(review is Map ? review['rating'] : null);
+    if (value >= 1 && value <= 5) {
+      total += value;
+      count++;
+    }
+  }
+  return count == 0 ? null : total / count;
+}
+
 double? ratingOf(dynamic data) {
   if (data == null) return null;
   return double.tryParse("${data['p_rating']}");

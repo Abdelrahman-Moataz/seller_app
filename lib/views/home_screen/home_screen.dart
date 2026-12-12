@@ -54,10 +54,16 @@ class _HomeScreenState extends State<HomeScreen> {
           return StreamBuilder<List<Map<String, dynamic>>>(
             stream: _orders,
             builder: (context, orderSnapshot) {
-              return DashboardBody(
-                products: snapshot.data ?? const [],
-                orders: orderSnapshot.data ?? const [],
-                shopName: Get.find<HomeController>().userName,
+              return StreamBuilder<List<Map<String, dynamic>>>(
+                stream: StoreApi.reviews(_uid!),
+                builder: (context, reviewSnapshot) {
+                  return DashboardBody(
+                    products: snapshot.data ?? const [],
+                    orders: orderSnapshot.data ?? const [],
+                    reviews: reviewSnapshot.data ?? const [],
+                    shopName: Get.find<HomeController>().userName,
+                  );
+                },
               );
             },
           );
@@ -72,6 +78,7 @@ class DashboardBody extends StatelessWidget {
     Key? key,
     required this.products,
     required this.orders,
+    this.reviews = const <Map<String, dynamic>>[],
     this.shopName = '',
     this.interactive = true,
     this.now,
@@ -79,6 +86,10 @@ class DashboardBody extends StatelessWidget {
 
   final List<Map<String, dynamic>> products;
   final List<Map<String, dynamic>> orders;
+
+  /// The reviews of this vendor's products. The average is what the shopper
+  /// stars actually say; the old p_rating field is only a fallback.
+  final List<Map<String, dynamic>> reviews;
   final String shopName;
   final bool interactive;
 
@@ -102,10 +113,13 @@ class DashboardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final delivered = orders.where((o) => o['order_delivered'] == true).toList();
     final sales = delivered.fold<int>(0, (sum, o) => sum + _asInt(o['total_amount']));
+    final double? reviewAverage = averageOfReviews(reviews);
     final ratings = products.map((p) => ratingOf(p)).whereType<double>().toList();
-    final rating = ratings.isEmpty
-        ? '-'
-        : (ratings.reduce((a, b) => a + b) / ratings.length).toStringAsFixed(1);
+    final rating = reviewAverage != null
+        ? reviewAverage.toStringAsFixed(1)
+        : ratings.isEmpty
+            ? '-'
+            : (ratings.reduce((a, b) => a + b) / ratings.length).toStringAsFixed(1);
     final newOrders = orders
         .where((o) => o['order_placed'] == true && o['order_confirmed'] != true)
         .length;

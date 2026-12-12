@@ -16,6 +16,9 @@ class StoreApi {
   static Stream<List<Map<String, dynamic>>> Function(String uid) orders =
       _ordersFromFirestore;
 
+  static Stream<List<Map<String, dynamic>>> Function(String uid) reviews =
+      _reviewsFromFirestore;
+
   static List<Map<String, dynamic>> toDocs(dynamic snapshot) {
     final List<Map<String, dynamic>> out = [];
     if (snapshot is QuerySnapshot) {
@@ -33,4 +36,7 @@ class StoreApi {
 
   static Stream<List<Map<String, dynamic>>> _ordersFromFirestore(String uid) =>
       StoreServices.getOrders(uid).map<List<Map<String, dynamic>>>(toDocs);
+
+  static Stream<List<Map<String, dynamic>>> _reviewsFromFirestore(String uid) =>
+      StoreServices.getReviews(uid).map<List<Map<String, dynamic>>>(toDocs);
 }

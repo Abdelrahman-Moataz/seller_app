@@ -2,6 +2,7 @@ import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 import 'package:emart_seller/services/product_helpers.dart';
+import 'package:emart_seller/widgets/review_average.dart';
 
 class ProductDetails extends StatelessWidget {
   final dynamic data;
@@ -70,15 +71,9 @@ class ProductDetails extends StatelessWidget {
 
                   /// rating
 
-                  VxRating(
-                    isSelectable: false,
-                    value: ratingOf(data) ?? 0,
-                    onRatingUpdate: (value) {},
-                    normalColor: textfieldGrey,
-                    selectionColor: golden,
-                    count: 5,
-                    size: 25,
-                    maxRating: 5,
+                  ReviewAverage(
+                    productId: '${data['_id'] ?? ''}',
+                    fallback: ratingOf(data),
                   ),
 
                   10.heightBox,
