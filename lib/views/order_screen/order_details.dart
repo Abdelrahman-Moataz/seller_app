@@ -239,14 +239,17 @@ class _OrderDetailsState extends State<OrderDetails> {
                             title2: "EG ${controller.orders[index]['tPrice']}",
                             d1: "${controller.orders[index]['qty']}x",
                             d2: "Refundable"),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Container(
-                            width: 30,
-                            height: 20,
-                            color: Color(controller.orders[index]['color']),
+                        // A product sold without a colour has none to show, and
+                        // Color(null) would throw and take the whole screen down.
+                        if (controller.orders[index]['color'] is int)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Container(
+                              width: 30,
+                              height: 20,
+                              color: Color(controller.orders[index]['color']),
+                            ),
                           ),
-                        ),
                         const Divider(),
                       ],
                     );
