@@ -3,12 +3,14 @@ import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/home_screen/home.dart';
 
 import 'const/const.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Arabic month and day names for every date on screen.
-  await initializeDateFormatting('ar', null);
+  // Do not call intl's initializeDateFormatting here. flutter_localizations
+  // installs intl's date data for the app's locale itself, and initialising it
+  // first leaves intl holding a const patterns map that the delegate then
+  // writes into - which crashes the whole app with "Cannot modify unmodifiable
+  // map" the moment the first screen builds.
   await Firebase.initializeApp();
   runApp(const MyApp());
 }
