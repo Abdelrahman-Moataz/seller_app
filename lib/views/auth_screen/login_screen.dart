@@ -4,6 +4,7 @@ import 'package:emart_seller/controllers/auth_controller.dart';
 import 'package:emart_seller/views/auth_screen/signup_screen.dart';
 import 'package:emart_seller/views/home_screen/home.dart';
 import 'package:emart_seller/widgets/auth_error_banner.dart';
+import 'package:emart_seller/widgets/password_reset_dialog.dart';
 import 'package:emart_seller/widgets/custom_textfield.dart';
 import 'package:emart_seller/widgets/our_button.dart';
 import 'package:emart_seller/widgets/text_style.dart';
@@ -136,7 +137,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                   // wraps its label.
                                   Expanded(
                                     child: TextButton(
-                                      onPressed: () {},
+                                      onPressed: () => showPasswordResetDialog(
+                                        context,
+                                        sender:
+                                            controller.requestPasswordReset,
+                                        initialEmail:
+                                            controller.emailController.text,
+                                      ),
                                       child: normalText(
                                         text: forgotPassword,
                                         color: purpleColor,
