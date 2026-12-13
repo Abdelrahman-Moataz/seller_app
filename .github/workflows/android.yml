@@ -86,7 +86,10 @@ jobs:
         run: |
           gh release view "$PUBLISH_TAG" >/dev/null 2>&1 || gh release create "$PUBLISH_TAG" \
             --title "$RELEASE_TITLE" \
-            --notes "Built from main by GitHub Actions. Signed with the debug key, so it installs on any phone for testing. Sign in as the shop account to see orders."
-          cp build/app/outputs/flutter-apk/app-release.apk ordbek-seller.apk
+            --notes "Built by GitHub Actions from ${GITHUB_REF_NAME}. Signed with the shop's release key, so it installs over the previous build."
+          # The file has to carry the name the upload asks for: a hard-coded
+          # name here made every preview build fail at the last step.
+          cp build/app/outputs/flutter-apk/app-release.apk "$ASSET"
           gh release delete-asset "$PUBLISH_TAG" "$ASSET" -y >/dev/null 2>&1 || true
           gh release upload "$PUBLISH_TAG" "$ASSET" --clobber
+          echo "Published $ASSET to $PUBLISH_TAG"
