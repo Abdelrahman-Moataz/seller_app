@@ -190,10 +190,15 @@ class MiniBarChart extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
+                      // Seven labels across a narrow phone: one line each,
+                      // or the longest one wraps into the bar above it.
                       Text(
                         labels.length > i ? labels[i] : '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: 9,
                           color: fontGrey,
                         ),
                       ),
