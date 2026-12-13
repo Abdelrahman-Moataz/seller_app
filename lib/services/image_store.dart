@@ -7,6 +7,36 @@ import 'package:storage_client/storage_client.dart' show FileOptions;
 import 'package:emart_seller/const/backend.dart';
 import 'package:emart_seller/services/store.dart';
 
+/// The three things a photo upload touches, behind seams so a test can watch
+/// what would be sent without a backend: which shop's folder it goes to, the
+/// upload itself, and the public URL the row keeps.
+///
+/// The app leaves all three as they are; a test replaces them.
+class ImageStore {
+  /// The signed-in shop's id, or null.
+  static String? Function() uid = () => Store.uid;
+
+  /// Uploads bytes to a path in the product-images bucket and returns the path.
+  static Future<String> Function(String path, Uint8List bytes, String contentType)
+      upload = _upload;
+
+  /// The URL a stored object is read from.
+  static String Function(String path) publicUrl = _publicUrl;
+
+  static Future<String> _upload(
+      String path, Uint8List bytes, String contentType) async {
+    await supabase.storage.from('product-images').uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: contentType, upsert: true),
+        );
+    return path;
+  }
+
+  static String _publicUrl(String path) =>
+      supabase.storage.from('product-images').getPublicUrl(path);
+}
+
 /// Shrinks a picked photo and uploads it, returning its URL.
 ///
 /// It used to return a base64 data URI because the old backend had no file
@@ -33,16 +63,15 @@ Future<String?> encodeProductImage(Uint8List bytes) async {
   }
 
   try {
-    final String? me = Store.uid;
+    final String? me = ImageStore.uid();
     if (me == null) return null;
+    // products/<shop id>/<file>: the bucket's policy lets a shop write only
+    // inside its own folder.
     final String path =
         'products/$me/${DateTime.now().microsecondsSinceEpoch}.jpg';
-    await supabase.storage.from('product-images').uploadBinary(
-          path,
-          Uint8List.fromList(jpg),
-          fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: true),
-        );
-    return supabase.storage.from('product-images').getPublicUrl(path);
+    final String stored =
+        await ImageStore.upload(path, Uint8List.fromList(jpg), 'image/jpeg');
+    return ImageStore.publicUrl(stored);
   } catch (_) {
     return null;
   }
