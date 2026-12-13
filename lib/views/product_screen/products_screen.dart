@@ -26,6 +26,16 @@ class ProductScreen extends StatefulWidget {
 class _ProductScreenState extends State<ProductScreen> {
   final ProductsController controller = Get.put(ProductsController());
 
+  // Built once: a stream created in build() is resubscribed every frame, so
+  // the shelf never settles and reads as an empty tab.
+  late final Stream<List<Map<String, dynamic>>> _products;
+
+  @override
+  void initState() {
+    super.initState();
+    _products = StoreApi.products(StoreApi.uid() ?? '');
+  }
+
   Future<void> _addProduct() async {
     await controller.getCategories();
     controller.populateCategoryList();
@@ -42,7 +52,7 @@ class _ProductScreenState extends State<ProductScreen> {
       ),
       appBar: appBarWidget(products),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: StoreApi.products(StoreApi.uid() ?? ''),
+        stream: _products,
         builder: (BuildContext context,
             AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
           if (snapshot.hasError) {

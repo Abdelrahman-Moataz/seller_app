@@ -145,7 +145,9 @@ class Ordbek {
           borderRadius: pillRadius,
           borderSide: const BorderSide(color: brandColor, width: 1.4),
         ),
-        hintStyle: const TextStyle(fontFamily: font, color: fontGrey),
+        // A hint on the field's own fill: fontGrey measured 4.37:1 there,
+        // just under the readable line.
+        hintStyle: const TextStyle(fontFamily: font, color: darkFontGrey),
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

@@ -17,7 +17,7 @@ class AddProduct extends StatelessWidget {
     var controller = Get.find<ProductsController>();
     return Obx(
       () => Scaffold(
-        backgroundColor: purpleColor,
+        backgroundColor: surfaceColor,
         appBar: AppBar(
           leading: IconButton(
             onPressed: () {
@@ -27,7 +27,7 @@ class AddProduct extends StatelessWidget {
               Icons.arrow_back,
             ),
           ),
-          title: boldText(text: tr("Add product"), size: 16.0),
+          title: boldText(text: tr("Add product"), size: 16.0, color: inkColor),
           actions: [
             if (controller.isLoading.value) loadingIndicator(circleColor: white),
           ],
@@ -83,7 +83,7 @@ class AddProduct extends StatelessWidget {
                 productDropDown("Subcategory", controller.subCategoryList,
                     controller.subCategoryValue, controller),
                 10.heightBox,
-                const Divider(color: white),
+                const Divider(color: lightGrey),
                 boldText(text: tr("Choose product images")),
                 10.heightBox,
                 Obx(
@@ -107,8 +107,8 @@ class AddProduct extends StatelessWidget {
                 10.heightBox,
                 normalText(
                     text: tr("First Image will be your display Image"),
-                    color: lightGrey),
-                const Divider(color: white),
+                    color: fontGrey),
+                const Divider(color: lightGrey),
                 10.heightBox,
                 boldText(text: tr("Choose product colors")),
                 10.heightBox,
@@ -118,25 +118,29 @@ class AddProduct extends StatelessWidget {
                     runSpacing: 8.0,
                     children: List.generate(
                         9,
-                        (index) => Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                VxBox()
-                                    .color(Color(productColorPalette[index]))
-                                    .roundedFull
-                                    .size(50, 50)
-                                    .make()
-                                    .onTap(() {
-                                  controller.selectedColorIndex.value = index;
-                                }),
-                                controller.selectedColorIndex.value == index
-                                    ? const Icon(
-                                        Icons.done,
-                                        color: white,
-                                      )
-                                    : const SizedBox()
-                              ],
-                            )),
+                        (index) => Container(
+                              width: 50,
+                              height: 50,
+                              // The tick lives inside the swatch it marks, and
+                              // its colour is chosen against that swatch: a
+                              // white tick on a pale swatch cannot be seen.
+                              decoration: BoxDecoration(
+                                color: Color(productColorPalette[index]),
+                                shape: BoxShape.circle,
+                              ),
+                              child: controller.selectedColorIndex.value == index
+                                  ? Icon(
+                                      Icons.done,
+                                      color: Color(productColorPalette[index])
+                                                  .computeLuminance() >
+                                              0.5
+                                          ? inkColor
+                                          : whiteColor,
+                                    )
+                                  : null,
+                            ).onTap(() {
+                              controller.selectedColorIndex.value = index;
+                            })),
                   ),
                 )
               ],

@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return Scaffold(body: Center(child: Text(tr('Sign in first'))));
     }
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: surfaceColor,
       body: StreamBuilder<List<Map<String, dynamic>>>(
         stream: _products,
         builder: (context, snapshot) {
@@ -180,7 +180,9 @@ class DashboardBody extends StatelessWidget {
                   Icon(
                     newOrders > 0 ? Icons.bolt_rounded : Icons.check_circle_outline,
                     size: 16,
-                    color: newOrders > 0 ? const Color(0xFFB26A00) : fontGrey,
+                    color: newOrders > 0
+                        ? const Color(0xFFB26A00)
+                        : darkFontGrey,
                   ),
                   4.widthBox,
                   Text(
@@ -188,7 +190,10 @@ class DashboardBody extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: newOrders > 0 ? const Color(0xFFB26A00) : fontGrey,
+                      // fontGrey measured 4.03:1 on this pill.
+                      color: newOrders > 0
+                          ? const Color(0xFFB26A00)
+                          : darkFontGrey,
                     ),
                   ),
                 ],
@@ -207,7 +212,7 @@ class DashboardBody extends StatelessWidget {
                 icon: Icons.inventory_2_rounded,
                 color: brandColor,
                 onTap: interactive
-                    ? () => Get.to(() => const ProductsScreenShortcut())
+                    ? () => Get.find<HomeController>().navIndex.value = 1
                     : null,
               ),
             ),
@@ -219,6 +224,9 @@ class DashboardBody extends StatelessWidget {
                 numericValue: orders.length,
                 icon: Icons.receipt_long_rounded,
                 color: brandDark,
+                onTap: interactive
+                    ? () => Get.find<HomeController>().navIndex.value = 2
+                    : null,
               ),
             ),
           ],
@@ -251,7 +259,7 @@ class DashboardBody extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: whiteColor,
             borderRadius: BorderRadius.all(Radius.circular(20)),
           ),
           child: Column(
@@ -292,7 +300,7 @@ class DashboardBody extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: whiteColor,
               borderRadius: BorderRadius.all(Radius.circular(20)),
             ),
             child: Center(
@@ -311,7 +319,7 @@ class DashboardBody extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(10),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: whiteColor,
                   borderRadius: BorderRadius.all(Radius.circular(16)),
                 ),
                 child: Row(
@@ -354,13 +362,13 @@ class DashboardBody extends StatelessWidget {
                       child: Row(
                         children: [
                           const Icon(Icons.favorite_rounded,
-                              size: 13, color: Color(0xFFD6335C)),
+                              size: 13, color: Color(0xFFA81E42)),
                           3.widthBox,
                           Text('${wishCountOf(p)}',
                               style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFFD6335C))),
+                                  color: Color(0xFFA81E42))),
                         ],
                       ),
                     ),
@@ -370,19 +378,6 @@ class DashboardBody extends StatelessWidget {
             );
           }),
       ],
-    );
-  }
-}
-
-/// Placeholder destination for the products card.
-class ProductsScreenShortcut extends StatelessWidget {
-  const ProductsScreenShortcut({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(tr('Products'))),
-      body: Center(child: Text(tr('Open the products tab'))),
     );
   }
 }

@@ -63,8 +63,12 @@ class StatCard extends StatelessWidget {
                     child: Icon(icon, color: Colors.white, size: 16),
                   ),
                 const Spacer(),
-                Icon(Icons.arrow_outward_rounded,
-                    color: Colors.white.withOpacity(0.7), size: 16),
+                // Only a card that opens something carries the arrow: an
+                // arrow on a card that does nothing is a promise the tap
+                // breaks.
+                if (onTap != null)
+                  Icon(Icons.arrow_outward_rounded,
+                      color: Colors.white.withOpacity(0.92), size: 16),
               ],
             ),
             Column(
@@ -103,7 +107,7 @@ class StatCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.85),
+                    color: Colors.white.withOpacity(0.95),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -157,9 +161,10 @@ class MiniBarChart extends StatelessWidget {
                     children: [
                       Text(
                         values[i].round().toString(),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 10,
-                          color: Colors.black.withOpacity(0.45),
+                          // Half-transparent black measured 3.4:1 on the card.
+                          color: fontGrey,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -187,9 +192,9 @@ class MiniBarChart extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         labels.length > i ? labels[i] : '',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 10,
-                          color: Colors.black.withOpacity(0.5),
+                          color: fontGrey,
                         ),
                       ),
                     ],

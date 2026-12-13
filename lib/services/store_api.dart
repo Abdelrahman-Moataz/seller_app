@@ -19,6 +19,19 @@ class StoreApi {
   static Stream<List<Map<String, dynamic>>> Function(String uid) reviews =
       _reviewsFromFirestore;
 
+  /// This vendor's conversations, newest first, each with its document id.
+  static Stream<List<Map<String, dynamic>>> Function(String uid) messages =
+      _messagesFromFirestore;
+
+  /// One field of one order, written back. A recorder or a test replaces this
+  /// so moving an order forward can be checked without a database.
+  static Future<void> Function(String docId, String field, dynamic value)
+      setOrderField = StoreServices.setOrderField;
+
+  /// The vendor's own document.
+  static Future<dynamic> Function(String uid) profile =
+      (String uid) => StoreServices.getProfile(uid);
+
   static List<Map<String, dynamic>> toDocs(dynamic snapshot) {
     final List<Map<String, dynamic>> out = [];
     if (snapshot is QuerySnapshot) {
@@ -39,4 +52,7 @@ class StoreApi {
 
   static Stream<List<Map<String, dynamic>>> _reviewsFromFirestore(String uid) =>
       StoreServices.getReviews(uid).map<List<Map<String, dynamic>>>(toDocs);
+
+  static Stream<List<Map<String, dynamic>>> _messagesFromFirestore(String uid) =>
+      StoreServices.getMessages(uid);
 }

@@ -14,7 +14,7 @@ class ShopSettings extends StatelessWidget {
     var controller = Get.find<ProfileController>();
     return Obx(
       () => Scaffold(
-        backgroundColor: purpleColor,
+        backgroundColor: surfaceColor,
         appBar: AppBar(
           title: boldText(
             text: shopSettings,

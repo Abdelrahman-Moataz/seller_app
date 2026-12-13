@@ -26,7 +26,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: purpleColor,
+      backgroundColor: surfaceColor,
       // The keyboard shrinks the body instead of covering the form, and the
       // form scrolls, so the field being typed into stays above it.
       body: SafeArea(
@@ -39,7 +39,7 @@ class _SignupScreenState extends State<SignupScreen> {
               children: [
             (context.screenHeight * 0.1).heightBox,
             10.heightBox,
-            "Join the $appName".text.white.size(18).make(),
+            "Join the $appName".text.color(inkColor).size(18).make(),
             15.heightBox,
             Obx(
               () => Column(

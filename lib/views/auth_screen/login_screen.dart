@@ -47,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         30.heightBox,
-                        normalText(text: welcome, size: 18.0),
+                        normalText(text: welcome, size: 18.0, color: whiteColor),
                         Row(
                           children: [
                             Image.asset(
@@ -65,13 +65,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             // wrap: without this it overflowed the header on a
                             // narrow phone.
                             Expanded(
-                              child: boldText(text: appName, size: 20.0),
+                              child: boldText(text: appName, size: 20.0, color: whiteColor),
                             ),
                           ],
                         ),
                         40.heightBox,
                         normalText(
-                            text: logInTo, size: 18.0, color: lightGrey),
+                            text: logInTo, size: 18.0, color: whiteColor),
                         10.heightBox,
                         Obx(
                           () => Column(
@@ -202,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Center(
                           child: normalText(
                             text: anyProblem,
-                            color: lightGrey,
+                            color: whiteColor,
                           ),
                         ),
                       ],
@@ -210,7 +210,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 16),
                       child: Center(
-                        child: boldText(text: credit),
+                        // Latin text on an Arabic page: without its own
+                        // direction the "@" jumps to the end of the line.
+                        child: Text(
+                          credit,
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            color: whiteColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ],

@@ -2,6 +2,7 @@ import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/orders_controller.dart';
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/services/data_errors.dart';
+import 'package:emart_seller/services/doc.dart';
 import 'package:emart_seller/services/dates.dart';
 import 'package:emart_seller/services/money.dart';
 import 'package:emart_seller/services/store_api.dart';
@@ -13,18 +14,33 @@ import 'package:emart_seller/widgets/ordbek_widgets.dart';
 /// What shoppers ordered, newest first. Keeps the shape of the list while the
 /// shop answers, says why it is empty when it is, and opens an order the same
 /// way everything else opens in this app.
-class OrderScreen extends StatelessWidget {
+class OrderScreen extends StatefulWidget {
   const OrderScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    Get.put(OrderController());
+  State<OrderScreen> createState() => _OrderScreenState();
+}
 
+class _OrderScreenState extends State<OrderScreen> {
+  // Built once. A stream created inside build() is resubscribed on every
+  // frame, so the list never settles and the screen sits on its skeleton -
+  // which is what "the orders tab gives me nothing" looked like.
+  late final Stream<List<Map<String, dynamic>>> _orders;
+
+  @override
+  void initState() {
+    super.initState();
+    Get.put(OrderController());
+    _orders = StoreApi.orders(StoreApi.uid() ?? '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: surfaceColor,
       appBar: appBarWidget(orders),
       body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: StoreApi.orders(StoreApi.uid() ?? ''),
+        stream: _orders,
         builder: (BuildContext context,
             AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
           if (snapshot.hasError) {
@@ -65,8 +81,9 @@ class OrderScreen extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, Map<String, dynamic> order) {
-    final String code = '${order['order_code'] ?? ''}';
-    final String total = money(order['total_amount']);
+    final String code = docText(order, 'order_code', fallback: tr('No code'));
+    final String total = money(docField(order, 'total_amount', fallback: 0));
+    final String date = formatDate(docField(order, 'order_date'));
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: PressCard(
@@ -102,7 +119,7 @@ class OrderScreen extends StatelessWidget {
                           color: fontGrey, size: 14),
                       6.widthBox,
                       Text(
-                        formatDate(order['order_date']),
+                        date.isEmpty ? tr('No date') : date,
                         style: Ordbek.caption,
                       ),
                     ],
@@ -117,9 +134,12 @@ class OrderScreen extends StatelessWidget {
                 Text(total, style: Ordbek.price),
                 4.heightBox,
                 Text(
-                  tr('Unpaid'),
+                  _status(order),
                   style: Ordbek.caption.copyWith(
-                      color: red, fontWeight: FontWeight.w700),
+                      color: docFlag(order, 'order_delivered')
+                          ? brandColor
+                          : fontGrey,
+                      fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -127,5 +147,15 @@ class OrderScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The order's own state, never an assumed one.
+  String _status(Map<String, dynamic> order) {
+    if (docFlag(order, 'order_returned')) return tr('Returned');
+    if (docFlag(order, 'order_delivered')) return tr('Delivered');
+    if (docFlag(order, 'order_on_delivery')) return tr('On Delivery');
+    if (docFlag(order, 'order_confirmed')) return tr('Confirmed');
+    if (docFlag(order, 'order_placed')) return tr('Placed');
+    return tr('Not set');
   }
 }

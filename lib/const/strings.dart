@@ -33,7 +33,11 @@ String get save => tr("Save");
 String get name => tr("User Name");
 String get chats => tr("Chats");
 String get orderDetails => tr("Order Ditails");
-const credit = "@BaabaDevs";
+/// The version the build was made from, passed by the build itself
+/// (--dart-define=APP_VERSION=...), never typed in by hand.
+const String appVersion =
+    String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
+const credit = "@Abdelrahman Moataz";
 
 // shop settings strings
 const nameHint = "eg. vendor Name";

@@ -28,7 +28,8 @@ Widget imagePlaceholder({double? width, double? height}) {
     height: height,
     color: const Color(0xFFEDEDED),
     alignment: Alignment.center,
-    child: const Icon(Icons.image_outlined, color: Color(0xFF9E9E9E), size: 32),
+    // A grey glyph on a grey box measured 2.3:1: it has to be visible.
+    child: const Icon(Icons.image_outlined, color: Color(0xFF6B7377), size: 32),
   );
 }
 

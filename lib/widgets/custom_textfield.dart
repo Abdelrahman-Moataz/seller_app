@@ -55,7 +55,7 @@ class _FieldBodyState extends State<_FieldBody> {
       controller: widget.controller,
       scrollPadding: keyboardScrollPadding(context),
       obscureText: widget.isPass && _hidden,
-      style: const TextStyle(color: white),
+      style: const TextStyle(color: inkColor),
       maxLines: widget.isDesc ? 4 : 1,
       decoration: InputDecoration(
           isDense: true,
@@ -73,7 +73,7 @@ class _FieldBodyState extends State<_FieldBody> {
             borderSide: BorderSide(color: widget.color),
           ),
           hintText: widget.hint,
-          hintStyle: const TextStyle(color: lightGrey),
+          hintStyle: const TextStyle(color: darkFontGrey),
           suffixIcon: widget.isPass
               ? IconButton(
                   key: const Key('password-visibility-toggle'),
@@ -82,7 +82,7 @@ class _FieldBodyState extends State<_FieldBody> {
                       const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(
                     _hidden ? Icons.visibility_off : Icons.visibility,
-                    color: lightGrey,
+                    color: fontGrey,
                   ),
                   onPressed: () => setState(() => _hidden = !_hidden),
                 )

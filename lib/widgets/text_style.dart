@@ -1,11 +1,16 @@
 import 'package:emart_seller/const/const.dart';
 
-
-
-Widget normalText ({text, color = Colors.white, size = 14.0}){
+/// Text on this app's surfaces.
+///
+/// The colour defaults to the theme's ink, never to white: the surfaces are
+/// light, so a white default painted every label invisible. A screen that sits
+/// on a dark surface (the brand green, a filled card) passes whiteColor
+/// explicitly, and test/contrast_test.dart checks every screen for text that
+/// cannot be read against what is behind it.
+Widget normalText({text, Color color = inkColor, size = 14.0}) {
   return "$text".text.color(color).size(size).make();
 }
 
-Widget boldText({text, color = Colors.white, size = 14.0}){
+Widget boldText({text, Color color = inkColor, size = 14.0}) {
   return "$text".text.semiBold.color(color).size(size).make();
 }

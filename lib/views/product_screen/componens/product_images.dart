@@ -4,7 +4,7 @@ Widget productImages({required label, onPress}) {
   return "$label"
       .text
       .bold
-      .color(fontGrey)
+      .color(darkFontGrey)
       .size(16.0)
       .makeCentered()
       .box

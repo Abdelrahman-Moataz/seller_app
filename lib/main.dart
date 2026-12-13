@@ -1,6 +1,5 @@
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:emart_seller/views/auth_screen/login_screen.dart';
-import 'package:emart_seller/views/home_screen/home.dart';
+import 'package:emart_seller/views/splash_screen/splash_screen.dart';
 
 import 'const/const.dart';
 import 'theme/ordbek.dart';
@@ -30,17 +29,9 @@ class _MyAppState extends State<MyApp> {
     checkUser();
   }
 
-  var isLoggedIn = false;
-  checkUser() async {
-    auth.authStateChanges().listen((User? user) {
-      if (user == null && mounted) {
-        isLoggedIn = false;
-      } else {
-        isLoggedIn = true;
-      }
-      setState(() {});
-    });
-  }
+  // The splash reads the session itself when it hands over, so the app no
+  // longer has to hold a copy of the sign-in state here.
+  checkUser() {}
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +49,7 @@ class _MyAppState extends State<MyApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: isLoggedIn ? const Home() : const LoginScreen(),
+      home: const SplashScreen(),
       theme: Ordbek.theme(),
     );
   }

@@ -64,13 +64,18 @@ class Home extends StatelessWidget {
             items: bottomNavbar,
           ),
         ),
-        body: Obx(
-          () => Column(
-            children: [
-              Expanded(
-                child: navScreens.elementAt(controller.navIndex.value),
-              ),
-            ],
+        // SafeArea keeps every tab's header below the status bar: without it
+        // the dashboard's title row ran up under the top of the screen.
+        body: SafeArea(
+          bottom: false,
+          child: Obx(
+            () => Column(
+              children: [
+                Expanded(
+                  child: navScreens.elementAt(controller.navIndex.value),
+                ),
+              ],
+            ),
           ),
         ));
   }
