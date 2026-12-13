@@ -238,7 +238,8 @@ Future<void> main() async {
         },
       );
   channel.subscribe();
-  await Future<void>.delayed(const Duration(seconds: 2));
+  // The realtime socket needs a moment to join before the write it must hear.
+  await Future<void>.delayed(const Duration(seconds: 4));
 
   final List<dynamic> moved = await shop
       .from('orders')
@@ -291,6 +292,9 @@ Future<void> main() async {
       await shop.from('messages').select().eq('chat_id', chatId);
   check('the shop reads the shopper\'s message', seenByShop.length == 1);
 
+  // A beat between the two messages, so their timestamps differ and "last"
+  // means what it says.
+  await Future<void>.delayed(const Duration(milliseconds: 1200));
   await shop.from('messages').insert(<String, dynamic>{
     'chat_id': chatId,
     'uid': shopId,
@@ -300,11 +304,15 @@ Future<void> main() async {
       .from('messages')
       .select()
       .eq('chat_id', chatId)
-      .order('created_on');
+      .order('created_on', ascending: true);
   check('the shopper reads both messages', seenByShopper.length == 2,
       seenByShopper.length);
-  check('the shop\'s reply is the one that came last',
-      '${seenByShopper.last['msg']}' == 'Yes, five in stock.');
+  check(
+      'the shop\'s reply is the one that came last',
+      '${seenByShopper.last['msg']}' == 'Yes, five in stock.',
+      seenByShopper
+          .map((dynamic m) => '${m['created_on']} ${m['msg']}')
+          .join(' | '));
   final List<dynamic> chatRow =
       await shopper.from('chats').select().eq('id', chatId);
   check('the conversation preview follows the reply',
@@ -312,7 +320,11 @@ Future<void> main() async {
 
   print('\n$passed passed, $failed failed');
   for (final SupabaseClient c in <SupabaseClient>[shop, shopper, watcher]) {
-    await c.auth.signOut();
+    try {
+      await c.auth.signOut();
+    } catch (_) {
+      // A session that was already replaced has nothing to sign out.
+    }
   }
   // A realtime socket keeps the VM alive; the run is over when the checks are.
   exit(failed == 0 ? 0 : 1);

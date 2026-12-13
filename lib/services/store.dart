@@ -198,7 +198,10 @@ class Store {
             .from('messages')
             .select()
             .eq('chat_id', chatId)
-            .order('created_on'),
+            // postgrest's order() is descending unless told otherwise, and a
+            // conversation reads oldest first. Without this the chat list came
+            // out upside down.
+            .order('created_on', ascending: true),
       );
 
   // -------------------------------------------------------------- writes ---
