@@ -19,17 +19,17 @@ class ReviewAverage extends StatelessWidget {
     if (productId.isEmpty) return _stars(fallback ?? 0, null);
     // A refused read, or an app that cannot reach Firebase at all, shows the
     // rating the product already carries instead of breaking the whole screen.
-    final Stream<QuerySnapshot<Map<String, dynamic>>> reviews;
+    final Stream<List<Map<String, dynamic>>> reviews;
     try {
       reviews = StoreServices.getProductReviews(productId);
     } catch (_) {
       return _stars(fallback ?? 0, null);
     }
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    return StreamBuilder<List<Map<String, dynamic>>>(
       stream: reviews,
       builder: (context, snapshot) {
-        final docs = snapshot.data?.docs ?? const [];
-        final double? average = averageOfReviews(docs.map((doc) => doc.data()));
+        final docs = snapshot.data ?? const <Map<String, dynamic>>[];
+        final double? average = averageOfReviews(docs);
         return _stars(average ?? fallback ?? 0, average == null ? null : docs.length);
       },
     );

@@ -6,6 +6,7 @@ import 'package:emart_seller/services/auth_errors.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 import 'package:emart_seller/services/data_errors.dart';
+import 'package:emart_seller/services/store.dart';
 
 class ProfileController extends GetxController {
   Map<String, dynamic> snapshotData = <String, dynamic>{};
@@ -41,9 +42,8 @@ class ProfileController extends GetxController {
     }
   }
 
-  /// The shop photo is stored as a base64 data URI in the vendor document,
-  /// the same way product photos are. Cloud Storage is not used at all: a new
-  /// Firebase project cannot use it on the free plan.
+  /// The shop photo goes to the profile-images bucket and the row keeps its
+  /// URL. The reader still accepts a data URI, so an older row keeps its photo.
   uploadProfileImage() async {
     final bytes = await File(profileImPath.value).readAsBytes();
     final encoded = await encodeProductImage(bytes);
@@ -51,44 +51,35 @@ class ProfileController extends GetxController {
   }
 
   updateProfile({name, password, imgUrl}) async {
-    var store = fireStore.collection(vendorsCollection).doc(currentUser!.uid);
-    // No password field: changing a password goes through Firebase Auth.
-    await store.set({
-      'vendor_name': name,
-      'imageUrl': imgUrl,
-    }, SetOptions(merge: true));
+    // No password field: changing a password goes through the auth service.
+    await Store.saveShop(<String, dynamic>{
+      'vendor_name': '$name',
+      'image_url': '$imgUrl',
+    });
     isLoading(false);
   }
 
   updateProfileName({name}) async {
-    var store = fireStore.collection(vendorsCollection).doc(currentUser!.uid);
     // 'vendor_name' is the key the rest of the app reads.
-    await store.set({
-      'vendor_name': name,
-    }, SetOptions(merge: true));
+    await Store.saveShop(<String, dynamic>{'vendor_name': '$name'});
     isLoading(false);
   }
 
   updateProfileImage({imgUrl}) async {
-    var store = fireStore.collection(vendorsCollection).doc(currentUser!.uid);
-    await store.set({
-      'imageUrl': imgUrl,
-    }, SetOptions(merge: true));
+    await Store.saveShop(<String, dynamic>{'image_url': '$imgUrl'});
     isLoading(false);
   }
 
-  /// Changes the password through Firebase Auth: re-authenticate with the
-  /// current one, then set the new one. Both steps are awaited and the failure
-  /// is returned in words, so the screen can show it instead of it vanishing
-  /// into a print().
+  /// Changes the password: the current one is checked by signing in again, then
+  /// the new one is set. Both steps are awaited and the failure is returned in
+  /// words, so the screen can show it instead of it vanishing into a print().
   Future<String?> changeAuthPassword({email, password, newPassword}) async {
     if ('$newPassword'.trim().length < 6) {
       return AuthMessages.weakPassword();
     }
-    final cred = EmailAuthProvider.credential(email: email, password: password);
     try {
-      await currentUser!.reauthenticateWithCredential(cred);
-      await currentUser!.updatePassword(newPassword);
+      await supabase.auth.signInWithPassword(email: '$email', password: '$password');
+      await Store.changePassword('$newPassword');
       return null;
     } catch (e) {
       return friendlyAuthError(e);
@@ -96,14 +87,13 @@ class ProfileController extends GetxController {
   }
 
   updateShop({shopName, shopAddress, shopMobile, shopWebSite, shopDesc}) async {
-    var store = fireStore.collection(vendorsCollection).doc(currentUser!.uid);
-    await store.set({
-      'shop_name': shopName,
-      'shop_address': shopAddress,
-      'shop_mobile': shopMobile,
-      'shop_website': shopWebSite,
-      'shop_desc': shopDesc,
-    }, SetOptions(merge: true));
+    await Store.saveShop(<String, dynamic>{
+      'shop_name': '$shopName',
+      'shop_address': '$shopAddress',
+      'shop_mobile': '$shopMobile',
+      'shop_website': '$shopWebSite',
+      'shop_desc': '$shopDesc',
+    });
     isLoading(false);
   }
 }

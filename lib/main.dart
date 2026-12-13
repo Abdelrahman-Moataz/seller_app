@@ -1,6 +1,8 @@
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:emart_seller/views/splash_screen/splash_screen.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+
 import 'const/const.dart';
 import 'theme/ordbek.dart';
 
@@ -11,7 +13,17 @@ void main() async {
   // first leaves intl holding a const patterns map that the delegate then
   // writes into - which crashes the whole app with "Cannot modify unmodifiable
   // map" the moment the first screen builds.
-  await Firebase.initializeApp();
+  // The shop reads and writes through Supabase.
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
+
+  // Firebase is still initialised while the two backends overlap: the build has
+  // to keep working on his phone until the new one is verified there. Nothing
+  // reads it, and a failure to start it must not stop the app.
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // No Firebase config on this build: the shop does not need it.
+  }
   runApp(const MyApp());
 }
 

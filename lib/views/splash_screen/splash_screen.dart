@@ -35,7 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
   /// out rather than crashing on the way in.
   bool _signedIn() {
     try {
-      return auth.currentUser != null;
+      return currentUser != null;
     } catch (_) {
       return false;
     }
@@ -111,6 +111,19 @@ class _SplashScreenState extends State<SplashScreen> {
                       textDirection: TextDirection.ltr,
                       style: Ordbek.caption.copyWith(
                         color: whiteColor.withOpacity(0.72),
+                    // The preview build says so on the first screen, so the two
+                    // builds on his phone are never mistaken for each other.
+                    if (isPreviewBuild) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Supabase preview',
+                        textDirection: TextDirection.ltr,
+                        style: Ordbek.caption.copyWith(
+                          color: accentColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                       ),
                     ),
                     const SizedBox(height: 6),

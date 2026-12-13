@@ -1,0 +1,272 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:emart_seller/services/write_guard.dart';
+
+/// Where the shop screens get their data.
+///
+/// Every read returns plain maps with their id in `_id`, the shape the widgets
+/// already draw, and every write goes through `guardedWrite`, so a write the
+/// policies refuse is thrown instead of quietly changing nothing.
+class Store {
+  static SupabaseClient get db => Supabase.instance.client;
+
+  static String? get uid {
+    try {
+      return db.auth.currentUser?.id;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static bool get signedIn => uid != null;
+
+  static String get myEmail {
+    try {
+      return db.auth.currentUser?.email ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  // ------------------------------------------------------------------ rows --
+  static Map<String, dynamic>? row(dynamic raw) {
+    final Map<String, dynamic>? map = asRow(raw);
+    if (map == null) return null;
+    map['_id'] = '${map['id'] ?? map['_id'] ?? ''}';
+    return map;
+  }
+
+  static List<Map<String, dynamic>> rows(dynamic data) {
+    final List<Map<String, dynamic>> out = <Map<String, dynamic>>[];
+    for (final Map<String, dynamic> raw in asRows(data)) {
+      final Map<String, dynamic>? map = row(raw);
+      if (map != null) out.add(map);
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------- live reads ------
+  static int _channelSeq = 0;
+
+  /// A read that stays current: run [fetch], then run it again whenever one of
+  /// the [watch] tables changes. The tables are only a signal - the query is
+  /// re-run, so row level security decides what comes back, and a view can be
+  /// read live even though views are never broadcast.
+  static Stream<List<Map<String, dynamic>>> live({
+    required Future<dynamic> Function(SupabaseClient db) fetch,
+    required List<String> watch,
+  }) {
+    late StreamController<List<Map<String, dynamic>>> controller;
+    RealtimeChannel? channel;
+    bool closed = false;
+
+    Future<void> refresh() async {
+      try {
+        final dynamic data = await fetch(db);
+        if (!closed) controller.add(rows(data));
+      } catch (error) {
+        if (!closed) controller.addError(error);
+      }
+    }
+
+    controller = StreamController<List<Map<String, dynamic>>>(
+      onListen: () async {
+        await refresh();
+        if (closed) return;
+        final RealtimeChannel ch = db.channel('seller-live-${_channelSeq++}');
+        for (final String table in watch) {
+          ch.on(
+            RealtimeListenTypes.postgresChanges,
+            ChannelFilter(event: '*', schema: 'public', table: table),
+            (dynamic payload, [dynamic ref]) => refresh(),
+          );
+        }
+        ch.subscribe();
+        channel = ch;
+      },
+      onCancel: () {
+        closed = true;
+        final RealtimeChannel? ch = channel;
+        channel = null;
+        if (ch != null) db.removeChannel(ch);
+      },
+    );
+
+    return controller.stream;
+  }
+
+  static Future<List<Map<String, dynamic>>> once(
+          Future<dynamic> Function(SupabaseClient db) fetch) async =>
+      rows(await fetch(db));
+
+  // --------------------------------------------------------------- reads ---
+  /// This shop's own row, watched so a name or photo change lands at once.
+  static Stream<List<Map<String, dynamic>>> myShop() {
+    final String? me = uid;
+    if (me == null) return Stream<List<Map<String, dynamic>>>.value(const []);
+    return live(
+      watch: const <String>['vendors'],
+      fetch: (db) => db.from('vendors').select().eq('id', me).limit(1),
+    );
+  }
+
+  static Future<Map<String, dynamic>?> myShopOnce() async {
+    final String? me = uid;
+    if (me == null) return null;
+    final List<Map<String, dynamic>> rows = await once(
+      (db) => db.from('vendors').select().eq('id', me).limit(1),
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  static Stream<List<Map<String, dynamic>>> myProducts() {
+    final String? me = uid;
+    if (me == null) return Stream<List<Map<String, dynamic>>>.value(const []);
+    return live(
+      watch: const <String>['products'],
+      fetch: (db) => db
+          .from('products')
+          .select()
+          .eq('vendor_id', me)
+          .order('created_at', ascending: false),
+    );
+  }
+
+  /// The orders that contain at least one of this shop's line items. The policy
+  /// on orders decides it; the view rebuilds the arrays the screen reads.
+  static Stream<List<Map<String, dynamic>>> myOrders() {
+    final String? me = uid;
+    if (me == null) return Stream<List<Map<String, dynamic>>>.value(const []);
+    return live(
+      watch: const <String>['orders', 'order_items'],
+      fetch: (db) => db
+          .from('orders_with_items')
+          .select()
+          .order('order_date', ascending: false),
+    );
+  }
+
+  static Stream<List<Map<String, dynamic>>> myReviews() {
+    final String? me = uid;
+    if (me == null) return Stream<List<Map<String, dynamic>>>.value(const []);
+    return live(
+      watch: const <String>['reviews'],
+      fetch: (db) => db.from('reviews').select().eq('vendor_id', me),
+    );
+  }
+
+  static Stream<List<Map<String, dynamic>>> productReviews(String productId) =>
+      live(
+        watch: const <String>['reviews'],
+        fetch: (db) => db
+            .from('reviews')
+            .select()
+            .eq('product_id', productId)
+            .order('created_on', ascending: false),
+      );
+
+  /// This shop's conversations, newest first. Both sides of a conversation are
+  /// listened to, because the shopper opens it in `to_id` and the shop's reply
+  /// can leave the shop's id in `from_id`.
+  static Stream<List<Map<String, dynamic>>> conversations() {
+    final String? me = uid;
+    if (me == null) return Stream<List<Map<String, dynamic>>>.value(const []);
+    return live(
+      watch: const <String>['chats'],
+      fetch: (db) => db
+          .from('chats')
+          .select()
+          .or('from_id.eq.$me,to_id.eq.$me')
+          .order('created_on', ascending: false),
+    );
+  }
+
+  static Stream<List<Map<String, dynamic>>> messages(String chatId) => live(
+        watch: const <String>['messages'],
+        fetch: (db) => db
+            .from('messages')
+            .select()
+            .eq('chat_id', chatId)
+            .order('created_on'),
+      );
+
+  // -------------------------------------------------------------- writes ---
+  /// The four fields the policies let a shop move on an order. Anything else is
+  /// refused by the trigger on the table, and the refusal reaches the screen.
+  static const List<String> orderFields = <String>[
+    'order_confirmed',
+    'order_on_delivery',
+    'order_delivered',
+    'payment_status',
+  ];
+
+  static Future<void> setOrderField(String orderId, String field, dynamic value) async {
+    if (!orderFields.contains(field)) {
+      throw WriteRefused('change $field on an order');
+    }
+    await guardedWrite(
+      () => db
+          .from('orders')
+          .update(<String, dynamic>{field: value})
+          .eq('id', orderId)
+          .select(),
+      what: 'change $field on the order',
+    );
+  }
+
+  static Future<void> saveShop(Map<String, dynamic> fields) async {
+    final String? me = uid;
+    if (me == null) throw WriteRefused('save the shop while signed out');
+    await guardedWrite(
+      () => db.from('vendors').upsert(<String, dynamic>{...fields, 'id': me}).select(),
+      what: 'save the shop details',
+    );
+  }
+
+  static Future<String> createProduct(Map<String, dynamic> fields) async {
+    final String? me = uid;
+    if (me == null) throw WriteRefused('add a product while signed out');
+    final List<Map<String, dynamic>> written = await guardedWrite(
+      () => db.from('products').insert(<String, dynamic>{
+        ...fields,
+        'vendor_id': me,
+      }).select(),
+      what: 'add the product',
+    );
+    return '${written.first['id']}';
+  }
+
+  static Future<void> updateProduct(String productId, Map<String, dynamic> fields) async {
+    await guardedWrite(
+      () => db.from('products').update(fields).eq('id', productId).select(),
+      what: 'save the product',
+    );
+  }
+
+  static Future<void> deleteProduct(String productId) async {
+    await guardedWrite(
+      () => db.from('products').delete().eq('id', productId).select(),
+      what: 'remove the product',
+    );
+  }
+
+  static Future<void> sendMessage(String chatId, String message) async {
+    final String? me = uid;
+    if (me == null) throw WriteRefused('send a message while signed out');
+    await guardedWrite(
+      () => db.from('messages').insert(<String, dynamic>{
+        'chat_id': chatId,
+        'uid': me,
+        'msg': message,
+      }).select(),
+      what: 'send the message',
+    );
+  }
+
+  static Future<void> changePassword(String password) async {
+    await db.auth.updateUser(UserAttributes(password: password));
+  }
+}

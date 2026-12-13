@@ -1,5 +1,6 @@
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 /// The short sentences the auth screens show. Each one names the situation and
@@ -22,6 +23,7 @@ class AuthMessages {
   static String secondStep() => tr(_secondStep);
   static String badCode() => tr(_badCode);
   static String generic() => tr(_generic);
+  static String emailNotConfirmed() => tr(_emailNotConfirmed);
   static String resetTitle() => tr(_resetTitle);
   static String resetBody() => tr(_resetBody);
   static String resetSend() => tr(_resetSend);
@@ -66,6 +68,10 @@ const String _resetSent =
     'If there is an account for that email, a reset link is on its way. '
     'Check your inbox and the spam folder.';
 const String _unexpected = 'Something unexpected happened';
+const String _emailNotConfirmed =
+    'Confirm your email address before signing in. Check your inbox.';
+const String _supabaseOffline =
+    'Signing in could not reach the server. Check your internet and try again.';
 
 /// Every failure code the installed firebase_auth (4.6) documents, plus the
 /// ones its platform implementations raise for the flows these screens use:
@@ -136,9 +142,24 @@ const Map<String, String> _sentenceForCode = <String, String>{
 /// identifies the cause instead of hiding it. The exception object itself is
 /// never shown.
 String friendlyAuthError(Object error) {
-  final String code = _codeOf(error);
   debugPrint('auth error: $error');
 
+  if (error is AuthException) {
+    final String text = error.message.toLowerCase();
+    if (text.contains('invalid login credentials')) return tr(_wrongCredentials);
+    if (text.contains('email not confirmed')) return tr(_emailNotConfirmed);
+    if (text.contains('user already registered')) return tr(_emailTaken);
+    if (text.contains('password should be at least')) return tr(_weakPassword);
+    if (text.contains('user not found')) return tr(_noAccount);
+    if (error.statusCode == '429' || text.contains('rate limit')) return tr(_tooMany);
+    return tr(_unexpected);
+  }
+  final String raw = '$error'.toLowerCase();
+  if (raw.contains('socketexception') || raw.contains('failed host lookup')) {
+    return tr(_supabaseOffline);
+  }
+
+  final String code = _codeOf(error);
   final String? sentence = _sentenceForCode[code];
   if (sentence != null) return tr(sentence);
 

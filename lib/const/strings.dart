@@ -35,6 +35,12 @@ String get chats => tr("Chats");
 String get orderDetails => tr("Order Ditails");
 /// The version the build was made from, passed by the build itself
 /// (--dart-define=APP_VERSION=...), never typed in by hand.
+/// Which build this is. Empty for the shop's normal build; the preview build
+/// passes `--dart-define=APP_CHANNEL=supabase-preview`, and the splash says so.
+const String appChannel =
+    String.fromEnvironment('APP_CHANNEL', defaultValue: '');
+bool get isPreviewBuild => appChannel.isNotEmpty;
+
 const String appVersion =
     String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
 const credit = "@Abdelrahman Moataz";

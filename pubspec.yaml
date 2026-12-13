@@ -48,10 +48,19 @@ dependencies:
   cloud_firestore: ^4.7.1
   image_picker: ^0.8.7+5
   image: ^3.3.0
+  # The new backend. Firebase stays in the build until this one is verified on
+  # his phone, so both packages are present for now.
+  supabase_flutter: ^1.10.25
+  # Named here so uploads can pass options without leaning on a transitive
+  # package.
+  storage_client: ^1.5.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # For tool/smoke.dart: the client without the Flutter plugin, so the live
+  # flows can be run headlessly.
+  supabase: ^1.11.11
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

@@ -105,11 +105,7 @@ class DashboardBody extends StatelessWidget {
     return int.tryParse("${value ?? ''}") ?? 0;
   }
 
-  static DateTime? _date(dynamic value) {
-    if (value is Timestamp) return value.toDate();
-    if (value is DateTime) return value;
-    return null;
-  }
+  static DateTime? _date(dynamic value) => asDateTime(value);
 
   @override
   Widget build(BuildContext context) {

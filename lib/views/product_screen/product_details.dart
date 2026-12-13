@@ -1,5 +1,6 @@
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/doc.dart';
 import 'package:emart_seller/services/money.dart';
 import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/theme/ordbek.dart';
@@ -13,10 +14,8 @@ class ProductDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Map<String, dynamic> product = data is DocumentSnapshot
-        ? Map<String, dynamic>.from(data.data() as Map)
-        : Map<String, dynamic>.from(data as Map);
-    final String id = data is DocumentSnapshot ? data.id : '${product['_id'] ?? ''}';
+    final Map<String, dynamic> product = docData(data) ?? <String, dynamic>{};
+    final String id = '${product['_id'] ?? product['id'] ?? ''}';
     final int stock = moneyValue(product['p_quantity']);
     final bool inStock = stock > 0;
     final String description = '${product['p_desc'] ?? ''}'.trim();

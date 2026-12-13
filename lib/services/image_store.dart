@@ -2,14 +2,18 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
+import 'package:storage_client/storage_client.dart' show FileOptions;
 
-/// Encodes a picked photo into a base64 data URI small enough to live in a
-/// Firestore document. Storage is not used: on the free plan a new Firebase
-/// project cannot use Cloud Storage at all.
+import 'package:emart_seller/const/backend.dart';
+import 'package:emart_seller/services/store.dart';
+
+/// Shrinks a picked photo and uploads it, returning its URL.
 ///
-/// Photos are resized to 600px wide and JPEG-compressed. If the result is still
-/// heavy it is squeezed again, so a single product image stays far below the
-/// 1 MiB document limit.
+/// It used to return a base64 data URI because the old backend had no file
+/// storage on this plan. The photo now goes to the product-images bucket under
+/// this shop's own folder - the only path the bucket's policy allows - and the
+/// row keeps the URL. Photos are resized to 600px wide and JPEG-compressed
+/// before they go up, which is what keeps a shop's storage small.
 Future<String?> encodeProductImage(Uint8List bytes) async {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
@@ -27,7 +31,21 @@ Future<String?> encodeProductImage(Uint8List bytes) async {
     work = img.copyResize(work, width: 320);
     jpg = img.encodeJpg(work, quality: 40);
   }
-  return 'data:image/jpeg;base64,${base64Encode(jpg)}';
+
+  try {
+    final String? me = Store.uid;
+    if (me == null) return null;
+    final String path =
+        'products/$me/${DateTime.now().microsecondsSinceEpoch}.jpg';
+    await supabase.storage.from('product-images').uploadBinary(
+          path,
+          Uint8List.fromList(jpg),
+          fileOptions: const FileOptions(contentType: 'image/jpeg', upsert: true),
+        );
+    return supabase.storage.from('product-images').getPublicUrl(path);
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Re-encodes an existing data URI at a smaller size, for the case where a

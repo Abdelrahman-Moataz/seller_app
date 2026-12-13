@@ -1,5 +1,6 @@
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/store.dart';
 import 'package:emart_seller/views/messages_screen/components/chat_bubble.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
 import 'package:emart_seller/widgets/text_style.dart';
@@ -39,16 +40,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// The conversation, or a stream that reports why it could not be read: a
   /// throw here would leave the screen blank instead of saying what is wrong.
-  Stream<QuerySnapshot> _messages() {
+  Stream<List<Map<String, dynamic>>> _messages() {
     try {
-      return fireStore
-          .collection(chatsCollection)
-          .doc(chatDocId)
-          .collection(messagesCollection)
-          .orderBy('created_on', descending: false)
-          .snapshots();
+      return Store.messages(chatDocId);
     } catch (e) {
-      return Stream<QuerySnapshot>.error(e);
+      return Stream<List<Map<String, dynamic>>>.error(e);
     }
   }
 
@@ -57,19 +53,10 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.isEmpty || chatDocId.isEmpty || sending) return;
     setState(() => sending = true);
     msgController.clear();
-    final chat = fireStore.collection(chatsCollection).doc(chatDocId);
     try {
-      // Only the fields this side owns. The shopper and vendor ids on the
-      // document belong to the shopper who created it.
-      await chat.update({
-        'created_on': FieldValue.serverTimestamp(),
-        'last_msg': text,
-      });
-      await chat.collection(messagesCollection).doc().set({
-        'created_on': FieldValue.serverTimestamp(),
-        'msg': text,
-        'uid': currentUser!.uid,
-      });
+      // The message row is the only write: a trigger moves the conversation's
+      // last message and its date, so the list and the chat cannot disagree.
+      await Store.sendMessage(chatDocId, text);
     } catch (e) {
       VxToast.show(context, msg: friendlyDataError(e));
     } finally {
@@ -95,7 +82,8 @@ class _ChatScreenState extends State<ChatScreen> {
           Expanded(
             child: StreamBuilder(
               stream: _messages(),
-              builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
+              builder: (context,
+                  AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
                 if (snapshot.hasError) {
                   return Center(
                     child: Padding(
@@ -107,7 +95,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   );
                 }
                 if (!snapshot.hasData) return loadingIndicator();
-                final docs = snapshot.data!.docs;
+                final docs = snapshot.data!;
                 if (docs.isEmpty) {
                   return Center(
                     child: normalText(text: tr("No messages yet"), color: darkGrey),
@@ -156,7 +144,7 @@ class _ChatScreenState extends State<ChatScreen> {
 class ChatMessageList extends StatelessWidget {
   const ChatMessageList({Key? key, required this.docs}) : super(key: key);
 
-  final List<QueryDocumentSnapshot> docs;
+  final List<Map<String, dynamic>> docs;
 
   @override
   Widget build(BuildContext context) {

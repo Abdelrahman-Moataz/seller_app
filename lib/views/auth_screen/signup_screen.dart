@@ -143,7 +143,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                           Get.offAll(() => const Home());
                                         });
                                       } catch (e) {
-                                        auth.signOut();
+                                        await supabase.auth.signOut();
                                         controller.authError.value =
                                             friendlyAuthError(e);
                                         controller.isLoading(false);
