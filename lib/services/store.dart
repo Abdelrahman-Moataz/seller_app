@@ -201,6 +201,9 @@ class Store {
     'order_on_delivery',
     'order_delivered',
     'payment_status',
+    // A return is a real state. 0009_returns.sql added it to the trigger's
+    // allowed list, so this switch works instead of being refused.
+    'order_returned',
   ];
 
   static Future<void> setOrderField(String orderId, String field, dynamic value) async {

@@ -109,7 +109,11 @@ class DashboardBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final delivered = orders.where((o) => o['order_delivered'] == true).toList();
+    // A returned order is not a sale: it is counted out of the delivered total
+    // rather than inflating it.
+    final delivered = orders
+        .where((o) => o['order_delivered'] == true && o['order_returned'] != true)
+        .toList();
     final sales = delivered.fold<int>(0, (sum, o) => sum + _asInt(o['total_amount']));
     final double? reviewAverage = averageOfReviews(reviews);
     final ratings = products.map((p) => ratingOf(p)).whereType<double>().toList();
