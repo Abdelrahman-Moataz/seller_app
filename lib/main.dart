@@ -3,6 +3,7 @@ import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/home_screen/home.dart';
 
 import 'const/const.dart';
+import 'theme/ordbek.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,9 @@ class _MyAppState extends State<MyApp> {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: appName,
+      // One motion language with the buyer app: pages slide in from the
+      // reading edge, which also lets a product photo grow into its screen.
+      defaultTransition: Transition.cupertino,
       locale: const Locale('ar'),
       fallbackLocale: const Locale('en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
@@ -55,12 +59,7 @@ class _MyAppState extends State<MyApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: isLoggedIn ? const Home() : const LoginScreen(),
-      theme: ThemeData(
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          elevation: 0.0,
-        ),
-      ),
+      theme: Ordbek.theme(),
     );
   }
 }

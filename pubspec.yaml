@@ -92,6 +92,17 @@ flutter:
   #   - family: Schyler
   #     fonts:
   fonts:
+    # Anything that asks for the old latin families gets Tajawal, so an Arabic
+    # heading can never fall back to the phone's own font.
+    - family: sans_regular
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+    - family: sans_bold
+      fonts:
+        - asset: assets/fonts/Tajawal-Bold.ttf
+    - family: sans_semibold
+      fonts:
+        - asset: assets/fonts/Tajawal-Medium.ttf
     - family: Tajawal
       fonts:
         - asset: assets/fonts/Tajawal-Regular.ttf

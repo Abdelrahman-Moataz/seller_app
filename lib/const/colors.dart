@@ -1,11 +1,24 @@
 import 'package:flutter/material.dart';
 
-const purpleColor = Color.fromRGBO(46, 50, 78, 1);
-const white = Color.fromRGBO(255, 255, 255, 1);
-const lightGrey = Color.fromRGBO(239, 239, 239, 1);
-const darkGrey = Color.fromRGBO(112, 112, 112, 1);
-const fontGrey = Color.fromRGBO(73, 73, 73, 1);
-const textfieldGrey = Color.fromRGBO(209, 209, 209, 1);
-const golden = Color.fromRGBO(248, 181, 91, 1);
-const red = Color.fromRGBO(255, 115, 115, 1.0);
-const green = Color.fromRGBO(52, 168, 83, 1.0);
+// ---- Ordbek brand ---------------------------------------------------------
+// The same palette the buyer app shipped, so the two apps read as one shop.
+// The old names stay as aliases so every screen already using them follows the
+// palette without being rewritten.
+const Color brandColor = Color(0xFF0E7C66);
+const Color brandDark = Color(0xFF0A5C4C);
+const Color brandSoft = Color(0xFFE3F3EE);
+const Color accentColor = Color(0xFFFFB020);
+const Color inkColor = Color(0xFF0F1B1A);
+const Color surfaceColor = Color(0xFFF5F7F7);
+const Color whiteColor = Color(0xFFFEFEFE);
+
+const Color purpleColor = brandColor;
+const Color white = whiteColor;
+const Color lightGrey = Color(0xFFEFF1F1);
+const Color darkGrey = Color(0xFF3E4447);
+const Color fontGrey = Color(0xFF6B7377);
+const Color darkFontGrey = Color(0xFF3E4447);
+const Color textfieldGrey = Color(0xFFF1F4F5);
+const Color golden = Color(0xFFFFA800);
+const Color red = Color(0xFFE53935);
+const Color green = brandColor;

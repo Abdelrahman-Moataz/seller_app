@@ -1,5 +1,6 @@
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/widgets/ordbek_widgets.dart';
 import 'package:emart_seller/controllers/products_controller.dart';
 import 'package:emart_seller/widgets/custom_textfield.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
@@ -28,20 +29,22 @@ class AddProduct extends StatelessWidget {
           ),
           title: boldText(text: tr("Add product"), size: 16.0),
           actions: [
-            controller.isLoading.value
-                ? loadingIndicator(circleColor: white)
-                : TextButton(
-                    onPressed: () async {
-                      controller.isLoading(true);
-                      // The upload has to finish before the product is saved,
-                      // otherwise the saved image list is empty.
-                      await controller.uploadImages();
-                      await controller.uploadProducts(context);
-
-                      Get.back();
-                    },
-                    child: boldText(text: save))
+            if (controller.isLoading.value) loadingIndicator(circleColor: white),
           ],
+        ),
+        // The save action lives in one bar at the bottom, and it says what it
+        // did before it goes back.
+        bottomNavigationBar: ConfirmBar(
+          label: tr('Save'),
+          doneLabel: tr('Saved'),
+          onPress: () async {
+            controller.isLoading(true);
+            // The upload has to finish before the product is saved, otherwise
+            // the saved image list is empty.
+            await controller.uploadImages();
+            await controller.uploadProducts(context);
+            Get.back();
+          },
         ),
         body: Padding(
           padding: const EdgeInsets.all(8.0),

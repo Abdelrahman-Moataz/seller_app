@@ -1,10 +1,12 @@
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/home_controller.dart';
+import 'package:emart_seller/services/money.dart';
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/services/store_api.dart';
 import 'package:emart_seller/views/product_screen/product_details.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
+import 'package:emart_seller/widgets/ordbek_widgets.dart';
 import 'package:emart_seller/widgets/stat_card.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:emart_seller/services/dates.dart';
@@ -50,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: StreamBuilder<List<Map<String, dynamic>>>(
         stream: _products,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return loadingIndicator();
+          if (!snapshot.hasData) return const ListSkeleton(rows: 6);
           return StreamBuilder<List<Map<String, dynamic>>>(
             stream: _orders,
             builder: (context, orderSnapshot) {
@@ -203,7 +205,7 @@ class DashboardBody extends StatelessWidget {
                 value: '${products.length}',
                 numericValue: products.length,
                 icon: Icons.inventory_2_rounded,
-                color: const Color(0xFF3F3D9E),
+                color: brandColor,
                 onTap: interactive
                     ? () => Get.to(() => const ProductsScreenShortcut())
                     : null,
@@ -216,7 +218,7 @@ class DashboardBody extends StatelessWidget {
                 value: '${orders.length}',
                 numericValue: orders.length,
                 icon: Icons.receipt_long_rounded,
-                color: const Color(0xFF0E7C66),
+                color: brandDark,
               ),
             ),
           ],
@@ -227,11 +229,11 @@ class DashboardBody extends StatelessWidget {
             Expanded(
               child: StatCard(
                 label: tr('Total Sales'),
-                value: 'EG $sales',
+                value: money(sales),
                 numericValue: sales,
                 suffix: '',
                 icon: Icons.payments_rounded,
-                color: const Color(0xFFB26A00),
+                color: brandColor,
               ),
             ),
             12.widthBox,
@@ -240,7 +242,7 @@ class DashboardBody extends StatelessWidget {
                 label: tr('Rating'),
                 value: rating,
                 icon: Icons.star_rounded,
-                color: const Color(0xFF7A3E9D),
+                color: brandDark,
               ),
             ),
           ],
@@ -261,7 +263,7 @@ class DashboardBody extends StatelessWidget {
               ),
               4.heightBox,
               Text(
-                'EG ${daySales.fold<double>(0, (a, b) => a + b).round()}',
+                money(daySales.fold<double>(0, (a, b) => a + b).round()),
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -332,7 +334,7 @@ class DashboardBody extends StatelessWidget {
                           ),
                           2.heightBox,
                           Text(
-                            'EG ${p['p_price'] ?? ''}',
+                            money(p['p_price']),
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,

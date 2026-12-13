@@ -4,6 +4,15 @@ import 'package:get/get.dart';
 /// Arabic interface copy. Keys are the English source strings, so anything
 /// missing from this map falls back to English rather than breaking the screen.
 const Map<String, String> arStrings = <String, String>{
+  "In stock": "متوفر",
+  "Out of stock": "غير متوفر",
+  "Saved": "تم الحفظ",
+  "Could not save": "تعذر الحفظ",
+  "Add a product": "أضف منتجًا",
+  "Pull down to try again": "اسحب للأسفل للمحاولة مرة أخرى",
+  "No products yet": "لا توجد منتجات بعد",
+  "Add your first product and it lands here.": "أضف أول منتج وسيظهر هنا.",
+  "Orders land here as soon as a shopper checks out.": "تظهر الطلبات هنا بمجرد إتمام أي عملية شراء.",
   "Wrong email or password. Tap \"Forgot password\" to reset it.": "البريد الإلكتروني أو كلمة المرور غير صحيحة. اضغط على «نسيت كلمة المرور» لإعادة تعيينها.",
   "No account with this email. Tap \"Sign up\" to create one.": "لا يوجد حساب بهذا البريد الإلكتروني. اضغط على «إنشاء حساب» لإنشاء واحد.",
   "This email is already registered. Sign in instead.": "هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول بدلًا من ذلك.",
