@@ -4,7 +4,6 @@
 // threw left an empty rectangle with no explanation. Each screen is pumped in
 // Arabic and English and must draw either its content or a stated state.
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/controllers/products_controller.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
@@ -79,7 +78,7 @@ void main() {
         }
 
         final Object? thrown = tester.takeException();
-        final bool firebaseOnly = thrown is FirebaseException ||
+        final bool firebaseOnly =
             '$thrown'.contains('Firebase') ||
             '$thrown'.contains('no-app') ||
             '$thrown'.contains('Null check operator');

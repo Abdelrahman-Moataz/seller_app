@@ -44,8 +44,6 @@ dependencies:
   velocity_x: ^3.5.1
   get: ^4.6.5
   firebase_core: ^2.13.0
-  firebase_auth: ^4.6.1
-  firebase_storage: ^11.2.1
   cloud_firestore: ^4.7.1
   image_picker: ^0.8.7+5
   image: ^3.3.0

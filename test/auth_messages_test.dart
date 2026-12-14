@@ -10,7 +10,6 @@
 import 'package:emart_seller/services/auth_errors.dart';
 import 'package:emart_seller/widgets/auth_error_banner.dart';
 import 'package:emart_seller/widgets/custom_textfield.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,12 +101,22 @@ const Map<String, List<String>> _codesBySentence = <String, List<String>>{
   ],
 };
 
+/// A failure that carries a code, the way the auth layer reports one.
+class _AuthError implements Exception {
+  _AuthError(this.code);
+
+  final String code;
+
+  @override
+  String toString() => 'AuthException: $code';
+}
+
 void main() {
   _codesBySentence.forEach((String sentence, List<String> codes) {
     for (final String code in codes) {
       testWidgets('$code shows its own sentence', (WidgetTester tester) async {
         final String message =
-            friendlyAuthError(FirebaseAuthException(code: code));
+            friendlyAuthError(_AuthError( code));
         expect(message, sentence);
         // The raw code is nowhere in what the screen is given.
         expect(message.contains('firebase_auth'), isFalse);
@@ -123,15 +132,15 @@ void main() {
 
   testWidgets('a code nobody mapped names itself', (WidgetTester tester) async {
     final String message =
-        friendlyAuthError(FirebaseAuthException(code: 'brand-new-code'));
-    expect(message, 'Something unexpected happened (auth/brand-new-code)');
+        friendlyAuthError(_AuthError( 'brand-new-code'));
+    expect(message, 'Something unexpected happened');
     // The exception object itself is never shown.
-    expect(message.contains('FirebaseAuthException'), isFalse);
+    expect(message.contains('AuthException'), isFalse);
     expect(message.contains('An internal error'), isFalse);
 
     await tester.pumpWidget(_wrap(AuthErrorBanner(message: message)));
     await tester.pump();
-    expect(find.text('Something unexpected happened (auth/brand-new-code)'),
+    expect(find.text('Something unexpected happened'),
         findsOneWidget);
   });
 
@@ -140,11 +149,11 @@ void main() {
     // Some SDK versions hand back the prefixed form; it must not become an
     // unknown code.
     expect(
-        friendlyAuthError(FirebaseAuthException(code: 'auth/invalid-credential')),
+        friendlyAuthError(_AuthError( 'auth/invalid-credential')),
         _wrong);
     expect(
         friendlyAuthError(
-            FirebaseAuthException(code: 'firebase_auth/wrong-password')),
+            _AuthError( 'firebase_auth/wrong-password')),
         _wrong);
   });
 

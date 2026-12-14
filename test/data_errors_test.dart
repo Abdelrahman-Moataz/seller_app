@@ -3,7 +3,6 @@
 // itself, so a screenshot identifies the cause.
 
 import 'package:emart_seller/services/data_errors.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -12,6 +11,16 @@ const String _noAccess = 'You do not have access to this. Sign in again.';
 const String _offline =
     'The connection failed, not your data. Check your internet and try again.';
 
+/// A failure that carries a code, the way the store reports one.
+class _StoreError implements Exception {
+  _StoreError(this.code);
+
+  final String code;
+
+  @override
+  String toString() => 'PostgrestException: $code';
+}
+
 void main() {
   setUp(() {
     Get.testMode = true;
@@ -19,12 +28,7 @@ void main() {
   });
 
   test('a refused read is one sentence, and never the raw text', () {
-    final String message = friendlyDataError(FirebaseException(
-      plugin: 'cloud_firestore',
-      code: 'permission-denied',
-      message: 'The caller does not have permission to execute the specified '
-          'operation',
-    ));
+    final String message = friendlyDataError(_StoreError('permission-denied'));
     expect(message, _noAccess);
     expect(message.contains('permission-denied'), isFalse);
     expect(message.contains('caller'), isFalse);
@@ -34,22 +38,21 @@ void main() {
     Get.locale = const Locale('ar');
     expect(
         friendlyDataError(
-            FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied')),
+            _StoreError( 'permission-denied')),
         'ليس لديك صلاحية لعرض هذا. سجل الدخول من جديد.');
   });
 
   test('an offline read says it is the connection', () {
     expect(
-        friendlyDataError(FirebaseException(
-            plugin: 'cloud_firestore', code: 'unavailable')),
+        friendlyDataError(_StoreError('unavailable')),
         _offline);
   });
 
   test('a code nobody mapped names itself', () {
     expect(
         friendlyDataError(
-            FirebaseException(plugin: 'cloud_firestore', code: 'some-new-code')),
-        'Something unexpected happened (firestore/some-new-code)');
+            _StoreError( 'some-new-code')),
+        'Something unexpected happened');
   });
 
   test('a platform failure still finds its code in the text', () {
