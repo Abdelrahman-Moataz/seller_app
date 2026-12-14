@@ -267,6 +267,33 @@ class Store {
     );
   }
 
+  /// The phone's address for notifications, written against the account that
+  /// is signed in. One row per device: signing in again on the same phone
+  /// replaces the row rather than adding another.
+  static Future<void> saveDeviceToken({
+    required String uid,
+    required String token,
+    String platform = 'android',
+  }) async {
+    await guardedWrite(
+      () => db.from('device_tokens').upsert(<String, dynamic>{
+        'token': token,
+        'user_id': uid,
+        'platform': platform,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }).select(),
+      what: 'save the notification address',
+    );
+  }
+
+  /// Signing out takes this phone off the account's notifications.
+  static Future<void> removeDeviceToken(String token) async {
+    await guardedWrite(
+      () => db.from('device_tokens').delete().eq('token', token).select(),
+      what: 'remove the notification address',
+    );
+  }
+
   static Future<void> saveShop(Map<String, dynamic> fields) async {
     final String? me = uid;
     if (me == null) throw WriteRefused('save the shop while signed out');

@@ -4,6 +4,8 @@
          This used to arrive through a Firebase plugin's manifest, so removing
          Firebase would have taken the release build's internet with it. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13 and later ask before any notification can be shown. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
    <application
         android:label="Ordbek Seller"
         android:name="${applicationName}"
@@ -35,5 +37,8 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="ordbek" />
     </application>
 </manifest>

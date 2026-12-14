@@ -1,4 +1,5 @@
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/push.dart';
 import 'package:emart_seller/services/auth_errors.dart';
 import 'package:emart_seller/services/store.dart';
 
@@ -82,6 +83,9 @@ class AuthController extends GetxController {
 
   signOutMethod(context) async {
     try {
+      // This phone must stop receiving the account's notifications before the
+      // session goes, because the token row belongs to the account.
+      await Push.forgetToken();
       await supabase.auth.signOut();
     } catch (e) {
       VxToast.show(context, msg: friendlyError(e));

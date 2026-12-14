@@ -53,6 +53,8 @@ dependencies:
   # Named here so uploads can pass options without leaning on a transitive
   # package.
   storage_client: ^1.5.4
+  firebase_messaging: ^14.7.10
+  flutter_local_notifications: ^17.2.4
 
 dev_dependencies:
   flutter_test:

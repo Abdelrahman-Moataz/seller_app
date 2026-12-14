@@ -2,6 +2,7 @@ import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/services/appearance.dart';
 import 'package:emart_seller/services/language.dart';
+import 'package:emart_seller/services/push.dart';
 import 'package:emart_seller/controllers/auth_controller.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
 import 'package:emart_seller/services/data_errors.dart';
@@ -117,6 +118,9 @@ class ProfileScreen extends StatelessWidget {
                                 break;
                               case 3:
                                 chooseAppearance(context);
+                                break;
+                              case 4:
+                                Push.askFromSettings(context);
                                 break;
                             }
                           },
