@@ -5,6 +5,7 @@ import 'package:emart_seller/services/money.dart';
 import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/theme/ordbek.dart';
 import 'package:emart_seller/widgets/review_average.dart';
+import 'package:emart_seller/views/product_screen/edit_product_sheet.dart';
 
 /// One product as the vendor sees it: what it is, what it costs, how many are
 /// left, and what shoppers wrote. The photo grows in from the shelf.
@@ -36,6 +37,13 @@ class ProductDetails extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: Ordbek.title.copyWith(fontSize: 17),
         ),
+        actions: <Widget>[
+          IconButton(
+            tooltip: tr('Edit product'),
+            onPressed: () => editProductSheet(context, product),
+            icon: const Icon(Icons.edit_outlined, color: inkColor),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 28),
@@ -192,7 +200,9 @@ class ProductDetails extends StatelessWidget {
         borderRadius: Ordbek.pillRadius,
       ),
       child: Text(
-        inStock ? '${tr('In stock')}: $stock' : tr('Out of stock'),
+        !inStock
+            ? tr('Out of stock')
+            : (stock <= 5 ? '${tr('Only')} $stock ${tr('left')}' : '${tr('In stock')}: $stock'),
         style: Ordbek.caption.copyWith(
           color: inStock ? brandColor : red,
           fontWeight: FontWeight.w700,

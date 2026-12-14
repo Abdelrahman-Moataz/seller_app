@@ -128,6 +128,15 @@ class _ProductScreenState extends State<ProductScreen> {
                   Row(
                     children: [
                       Text(productMoney(p), style: Ordbek.price),
+                      if (moneyValue(p['p_quantity']) > 0 &&
+                          moneyValue(p['p_quantity']) <= 5) ...[
+                        8.widthBox,
+                        Text(
+                          '${tr('Only')} ${moneyValue(p['p_quantity'])} ${tr('left')}',
+                          style: Ordbek.caption.copyWith(
+                              color: red, fontWeight: FontWeight.w600),
+                        ),
+                      ],
                       if (featured) ...[
                         8.widthBox,
                         Container(

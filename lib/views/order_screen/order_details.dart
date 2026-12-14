@@ -4,11 +4,14 @@ import 'package:emart_seller/controllers/orders_controller.dart';
 import 'package:emart_seller/services/doc.dart';
 import 'package:emart_seller/services/dates.dart';
 import 'package:emart_seller/services/money.dart';
+import 'package:emart_seller/services/write_guard.dart';
 import 'package:emart_seller/services/store_api.dart';
 import 'package:emart_seller/theme/ordbek.dart';
 import 'package:emart_seller/widgets/ordbek_widgets.dart';
 import 'package:emart_seller/widgets/text_style.dart';
 
+import 'package:emart_seller/views/messages_screen/chat_screen.dart';
+import 'package:emart_seller/services/data_errors.dart';
 import 'componens/order_place.dart';
 
 /// One order, from the shop's side.
@@ -73,6 +76,39 @@ class _OrderDetailsState extends State<OrderDetails> {
     }
   }
 
+  /// Starts (or finds) the conversation with the shopper who placed the order.
+  Future<void> _messageShopper(BuildContext context) async {
+    final Map<String, dynamic>? o = order;
+    if (o == null) return;
+    final String buyer = docText(o, 'order_by');
+    if (buyer.isEmpty) {
+      VxToast.show(context, msg: tr('This order has no shopper attached'));
+      return;
+    }
+    try {
+      // open_chat is idempotent and derives the id from the pair, so this
+      // finds the conversation if the shopper already started one.
+      final String chatId = await guardedRpc<String>(
+        () async {
+          final dynamic id = await supabase.rpc('open_chat', params: <String, dynamic>{
+            'p_friend': buyer,
+            'p_friend_name': docText(o, 'order_by_name', fallback: tr('Shopper')),
+            'p_sender_name': docText(o, 'order_by_name'),
+          });
+          return id == null ? null : '$id';
+        },
+        what: 'open a conversation with the shopper',
+      );
+      Get.to(() => ChatScreen(),
+          arguments: <String>[
+            chatId,
+            docText(o, 'order_by_name', fallback: tr('Shopper')),
+          ]);
+    } catch (error) {
+      VxToast.show(context, msg: friendlyDataError(error));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (order == null) {
@@ -90,6 +126,13 @@ class _OrderDetailsState extends State<OrderDetails> {
       backgroundColor: surfaceColor,
       appBar: AppBar(
         title: boldText(text: orderDetails, color: fontGrey, size: 16.0),
+        actions: <Widget>[
+          IconButton(
+            tooltip: tr('Message the shopper'),
+            onPressed: () => _messageShopper(context),
+            icon: const Icon(Icons.chat_bubble_outline, color: inkColor),
+          ),
+        ],
       ),
       bottomNavigationBar: confirmed
           ? null

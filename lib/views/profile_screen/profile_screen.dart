@@ -1,10 +1,12 @@
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/language.dart';
 import 'package:emart_seller/controllers/auth_controller.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
 import 'package:emart_seller/services/data_errors.dart';
 import 'package:emart_seller/services/store_api.dart';
 import 'package:emart_seller/widgets/ordbek_widgets.dart';
+import 'package:emart_seller/widgets/settings_tile.dart';
 import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/messages_screen/messages_screen.dart';
 import 'package:emart_seller/views/profile_screen/edit_prfile_screen.dart';
@@ -26,7 +28,7 @@ class ProfileScreen extends StatelessWidget {
           title: boldText(text: settings, size: 16.0, color: inkColor),
           actions: [
             IconButton(
-                onPressed: toggleLanguage,
+                onPressed: () => chooseLanguage(context),
                 icon: const Icon(Icons.language)),
             IconButton(
                 onPressed: () {
@@ -98,7 +100,9 @@ class ProfileScreen extends StatelessWidget {
                     child: Column(
                       children: List.generate(
                         profileButtonIcons.length,
-                        (index) => ListTile(
+                        (index) => SettingsTile(
+                          icon: profileButtonIcons[index],
+                          title: profileButtonTitles[index],
                           onTap: () {
                             switch (index) {
                               case 0:
@@ -109,9 +113,6 @@ class ProfileScreen extends StatelessWidget {
                                 break;
                             }
                           },
-                          leading:
-                              Icon(profileButtonIcons[index], color: white),
-                          title: normalText(text: profileButtonTitles[index]),
                         ),
                       ),
                     ),

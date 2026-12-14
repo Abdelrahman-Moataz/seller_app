@@ -243,6 +243,13 @@ const Map<String, String> arStrings = <String, String>{
   "Send the link": "أرسل الرابط",
   "Cancel": "إلغاء",
   "If there is an account for that email, a reset link is on its way. Check your inbox and the spam folder.": "إذا كان هناك حساب بهذا البريد، فرابط إعادة التعيين في طريقه إليك. تحقق من صندوق الوارد ومجلد البريد المزعج.",
+  "Only": "باقي",
+  "left": "فقط",
+  "Edit product": "تعديل المنتج",
+  "How many are left": "الكمية المتبقية",
+  "Colours": "الألوان",
+  "Message the shopper": "مراسلة العميل",
+  "This order has no shopper attached": "هذا الطلب بلا عميل مرتبط",
 };
 
 /// True when the app is showing Arabic.

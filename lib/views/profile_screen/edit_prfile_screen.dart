@@ -145,7 +145,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   child: normalText(text: changeImage, color: fontGrey)),
               10.heightBox,
               const Divider(
-                color: white,
+                color: Color(0xFFE7EAEC),
               ),
               Align(
                   alignment: Alignment.centerLeft,

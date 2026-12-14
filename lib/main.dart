@@ -4,6 +4,8 @@ import 'package:emart_seller/views/splash_screen/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'const/const.dart';
+import 'services/appearance.dart';
+import 'services/language.dart';
 import 'theme/ordbek.dart';
 
 void main() async {
@@ -24,11 +26,22 @@ void main() async {
   } catch (_) {
     // No Firebase config on this build: the shop does not need it.
   }
-  runApp(const MyApp());
+  // The language chosen last time, so the shop opens in it.
+  final String language = await loadLanguage();
+  final ThemeMode appearance = await loadAppearance();
+
+  runApp(RestartWidget(
+      child: MyApp(languageCode: language, appearance: appearance)));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.languageCode = 'ar', this.appearance = ThemeMode.system});
+
+  /// The language the shop opens in, from the choice saved on the device.
+  final String languageCode;
+
+  /// Light, dark, or the phone's own setting.
+  final ThemeMode appearance;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -53,7 +66,7 @@ class _MyAppState extends State<MyApp> {
       // One motion language with the buyer app: pages slide in from the
       // reading edge, which also lets a product photo grow into its screen.
       defaultTransition: Transition.cupertino,
-      locale: const Locale('ar'),
+      locale: Locale(widget.languageCode),
       fallbackLocale: const Locale('en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [
@@ -62,7 +75,9 @@ class _MyAppState extends State<MyApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: const SplashScreen(),
-      theme: Ordbek.theme(),
+      theme: Ordbek.theme(Brightness.light),
+      darkTheme: Ordbek.theme(Brightness.dark),
+      themeMode: widget.appearance,
     );
   }
 }
