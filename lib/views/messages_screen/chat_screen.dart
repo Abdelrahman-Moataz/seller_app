@@ -101,7 +101,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: normalText(text: tr("No messages yet"), color: darkGrey),
                   );
                 }
-                return ChatMessageList(docs: docs);
+                return ChatMessageList(docs: docs, senderName: friendName);
               },
             ),
           ),
@@ -142,9 +142,14 @@ class _ChatScreenState extends State<ChatScreen> {
 /// The list is reversed: it opens at the newest message and stays there when a
 /// new one arrives or the keyboard opens.
 class ChatMessageList extends StatelessWidget {
-  const ChatMessageList({Key? key, required this.docs}) : super(key: key);
+  const ChatMessageList({Key? key, required this.docs, this.senderName = ''})
+      : super(key: key);
 
   final List<Map<String, dynamic>> docs;
+
+  /// The shopper's name, shown above their messages. The vendor's own
+  /// messages are labelled "You".
+  final String senderName;
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +160,9 @@ class ChatMessageList extends StatelessWidget {
       itemCount: docs.length,
       itemBuilder: (context, index) {
         final dynamic data = docs[docs.length - 1 - index];
-        return chatBubble(data, isMine: data['uid'] == myUid);
+        final bool mine = data['uid'] == myUid;
+        return chatBubble(data,
+            isMine: mine, senderName: mine ? tr('You') : senderName);
       },
     );
   }
