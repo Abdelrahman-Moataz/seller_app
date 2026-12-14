@@ -92,6 +92,16 @@ class Push {
 
       await saveToken();
       FirebaseMessaging.instance.onTokenRefresh.listen(_writeToken);
+
+      // The app can start before the saved session is restored, and the token
+      // cannot be written without an account, so it is written again as soon as
+      // one appears.
+      supabase.auth.onAuthStateChange.listen((AuthState state) {
+        if (state.event == AuthChangeEvent.signedIn ||
+            state.event == AuthChangeEvent.tokenRefreshed) {
+          saveToken();
+        }
+      });
     } catch (error) {
       debugPrint('push: not started ($error)');
     }

@@ -93,7 +93,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // One motion language with the buyer app: pages slide in from the
       // reading edge, which also lets a product photo grow into its screen.
       defaultTransition: Transition.cupertino,
-      locale: Locale(widget.languageCode),
+      // The language in use, which changes when one is picked; the saved choice
+      // is only the starting point.
+      locale: Get.locale ?? Locale(widget.languageCode),
       fallbackLocale: const Locale('en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [
