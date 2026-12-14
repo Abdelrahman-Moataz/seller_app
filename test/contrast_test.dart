@@ -243,23 +243,23 @@ void main() {
   });
 
   testWidgets('the add-product form can be read', (WidgetTester tester) async {
-    await _check(tester, 'add product', const AddProduct());
+    await _check(tester, 'add product', AddProduct());
   });
 
   testWidgets('shop settings can be read', (WidgetTester tester) async {
-    await _check(tester, 'shop settings', const ShopSettings());
+    await _check(tester, 'shop settings', ShopSettings());
   });
 
   testWidgets('the orders tab can be read', (WidgetTester tester) async {
-    await _check(tester, 'orders', const OrderScreen());
+    await _check(tester, 'orders', OrderScreen());
   });
 
   testWidgets('the products tab can be read', (WidgetTester tester) async {
-    await _check(tester, 'products', const ProductScreen());
+    await _check(tester, 'products', ProductScreen());
   });
 
   testWidgets('the messages screen can be read', (WidgetTester tester) async {
-    await _check(tester, 'messages', const MessagesScreen());
+    await _check(tester, 'messages', MessagesScreen());
   });
 
   testWidgets('the settings tab can be read', (WidgetTester tester) async {

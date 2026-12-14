@@ -10,7 +10,7 @@ EdgeInsets keyboardScrollPadding(BuildContext context) =>
     EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 20);
 
 Widget customTextField(
-    {label, hint, controller, isDesc = false, isPass = false, color = white}) {
+    {label, hint, controller, isDesc = false, isPass = false, color}) {
   return _FieldBody(
     label: label,
     hint: hint,
@@ -30,16 +30,16 @@ class _FieldBody extends StatefulWidget {
   final dynamic controller;
   final bool isDesc;
   final bool isPass;
-  final Color color;
+  final Color? color;
 
-  const _FieldBody(
+  _FieldBody(
       {Key? key,
       this.label,
       this.hint,
       this.controller,
       this.isDesc = false,
       this.isPass = false,
-      this.color = white})
+      this.color})
       : super(key: key);
 
   @override
@@ -55,25 +55,25 @@ class _FieldBodyState extends State<_FieldBody> {
       controller: widget.controller,
       scrollPadding: keyboardScrollPadding(context),
       obscureText: widget.isPass && _hidden,
-      style: const TextStyle(color: inkColor),
+      style: TextStyle(color: inkColor),
       maxLines: widget.isDesc ? 4 : 1,
       decoration: InputDecoration(
           isDense: true,
           label: normalText(text: widget.label),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: widget.color),
+            borderSide: BorderSide(color: widget.color ?? white),
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: widget.color),
+            borderSide: BorderSide(color: widget.color ?? white),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: widget.color),
+            borderSide: BorderSide(color: widget.color ?? white),
           ),
           hintText: widget.hint,
-          hintStyle: const TextStyle(color: darkFontGrey),
+          hintStyle: TextStyle(color: darkFontGrey),
           suffixIcon: widget.isPass
               ? IconButton(
                   key: const Key('password-visibility-toggle'),

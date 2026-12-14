@@ -47,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         30.heightBox,
-                        normalText(text: welcome, size: 18.0, color: whiteColor),
+                        normalText(text: welcome, size: 18.0, color: onBrand),
                         Row(
                           children: [
                             Image.asset(
@@ -65,13 +65,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             // wrap: without this it overflowed the header on a
                             // narrow phone.
                             Expanded(
-                              child: boldText(text: appName, size: 20.0, color: whiteColor),
+                              child: boldText(text: appName, size: 20.0, color: onBrand),
                             ),
                           ],
                         ),
                         40.heightBox,
                         normalText(
-                            text: logInTo, size: 18.0, color: whiteColor),
+                            text: logInTo, size: 18.0, color: onBrand),
                         10.heightBox,
                         Obx(
                           () => Column(
@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 controller: controller.emailController,
                                 scrollPadding:
                                     keyboardScrollPadding(context),
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                   filled: true,
                                   fillColor: textfieldGrey,
                                   prefixIcon: Icon(
@@ -171,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     : ourButton(
                                         title: login,
                                         onPress: () async {
-                                          //Get.to(() => const Home());
+                                          //Get.to(() => Home());
                                           controller.isLoading(true);
                                           await controller
                                               .loginMethod(context: context)
@@ -181,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                   msg: "logged in");
                                               controller.isLoading(false);
                                               Get.offAll(
-                                                  () => const Home());
+                                                  () => Home());
                                             } else {
                                               controller.isLoading(false);
                                             }
@@ -202,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Center(
                           child: normalText(
                             text: anyProblem,
-                            color: whiteColor,
+                            color: onBrand,
                           ),
                         ),
                       ],
@@ -215,8 +215,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Text(
                           credit,
                           textDirection: TextDirection.ltr,
-                          style: const TextStyle(
-                            color: whiteColor,
+                          style: TextStyle(
+                            color: onBrand,
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),

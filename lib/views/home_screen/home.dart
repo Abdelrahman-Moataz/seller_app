@@ -6,16 +6,16 @@ import 'package:emart_seller/views/product_screen/products_screen.dart';
 import 'package:emart_seller/views/profile_screen/profile_screen.dart';
 
 class Home extends StatelessWidget {
-  const Home({Key? key}) : super(key: key);
+  Home({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     var controller = Get.put(HomeController());
 
     var navScreens = [
-      const HomeScreen(),
-      const ProductScreen(),
-      const OrderScreen(),
+      HomeScreen(),
+      ProductScreen(),
+      OrderScreen(),
       const ProfileScreen()
     ];
 

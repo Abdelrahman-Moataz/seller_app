@@ -15,7 +15,7 @@ import 'package:emart_seller/services/dates.dart';
 /// [DashboardBody] draws them, so the layout can also be rendered with sample
 /// data for previews.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  HomeScreen({Key? key}) : super(key: key);
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -52,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: StreamBuilder<List<Map<String, dynamic>>>(
         stream: _products,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const ListSkeleton(rows: 6);
+          if (!snapshot.hasData) return ListSkeleton(rows: 6);
           return StreamBuilder<List<Map<String, dynamic>>>(
             stream: _orders,
             builder: (context, orderSnapshot) {
@@ -258,7 +258,7 @@ class DashboardBody extends StatelessWidget {
         18.heightBox,
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: whiteColor,
             borderRadius: BorderRadius.all(Radius.circular(20)),
           ),
@@ -299,7 +299,7 @@ class DashboardBody extends StatelessWidget {
         if (popular.isEmpty)
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: whiteColor,
               borderRadius: BorderRadius.all(Radius.circular(20)),
             ),
@@ -318,7 +318,7 @@ class DashboardBody extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: whiteColor,
                   borderRadius: BorderRadius.all(Radius.circular(16)),
                 ),

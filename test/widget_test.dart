@@ -12,7 +12,7 @@ void main() {
     StoreApi.uid = () => null;
 
     await tester.pumpWidget(
-      const MaterialApp(home: HomeScreen()),
+      MaterialApp(home: HomeScreen()),
     );
     await tester.pumpAndSettle();
 

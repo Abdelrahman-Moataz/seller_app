@@ -18,7 +18,7 @@ import 'package:emart_seller/widgets/ordbek_widgets.dart';
 /// under the finger, and opens a product the same way the buyer app does: the
 /// photo grows into the detail screen.
 class ProductScreen extends StatefulWidget {
-  const ProductScreen({Key? key}) : super(key: key);
+  ProductScreen({Key? key}) : super(key: key);
 
   @override
   State<ProductScreen> createState() => _ProductScreenState();
@@ -40,7 +40,7 @@ class _ProductScreenState extends State<ProductScreen> {
   Future<void> _addProduct() async {
     await controller.getCategories();
     controller.populateCategoryList();
-    Get.to(() => const AddProduct());
+    Get.to(() => AddProduct());
   }
 
   @override
@@ -49,7 +49,7 @@ class _ProductScreenState extends State<ProductScreen> {
       backgroundColor: surfaceColor,
       floatingActionButton: FloatingActionButton(
         onPressed: _addProduct,
-        child: const Icon(Icons.add_rounded),
+        child: Icon(Icons.add_rounded),
       ),
       appBar: appBarWidget(products),
       body: StreamBuilder<List<Map<String, dynamic>>>(
@@ -63,7 +63,7 @@ class _ProductScreenState extends State<ProductScreen> {
               subtitle: tr('Pull down to try again'),
             );
           }
-          if (!snapshot.hasData) return const ListSkeleton();
+          if (!snapshot.hasData) return ListSkeleton();
           final List<Map<String, dynamic>> data = snapshot.data!;
           if (data.isEmpty) {
             return EmptyState(
@@ -212,7 +212,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 ),
               ).box.white.rounded.width(200).make(),
               clickType: VxClickType.singleClick,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.all(6),
                 child: Icon(Icons.more_vert_rounded, color: fontGrey),
               ),

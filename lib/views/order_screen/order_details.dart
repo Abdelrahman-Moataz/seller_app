@@ -130,7 +130,7 @@ class _OrderDetailsState extends State<OrderDetails> {
           IconButton(
             tooltip: tr('Message the shopper'),
             onPressed: () => _messageShopper(context),
-            icon: const Icon(Icons.chat_bubble_outline, color: inkColor),
+            icon: Icon(Icons.chat_bubble_outline, color: inkColor),
           ),
         ],
       ),

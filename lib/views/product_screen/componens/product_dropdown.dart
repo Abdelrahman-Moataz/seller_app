@@ -10,7 +10,7 @@ Widget productDropDown(
         hint: normalText(text: "$hint", color: fontGrey),
         // The arrow is drawn by the theme's icon colour otherwise, which is
         // too pale to see on the white field.
-        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: fontGrey),
+        icon: Icon(Icons.keyboard_arrow_down_rounded, color: fontGrey),
         value: dropValue.value == "" ? null : dropValue.value,
         isExpanded: true,
         items: list.map((e) {

@@ -30,8 +30,8 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(
       GetMaterialApp(
-        locale: const Locale('ar'),
-        home: const Home(),
+        locale: Locale('ar'),
+        home: Home(),
       ),
     );
     await tester.pumpAndSettle();

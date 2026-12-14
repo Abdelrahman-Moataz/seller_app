@@ -74,7 +74,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => Get.back(),
-          icon: const Icon(Icons.arrow_back_rounded, color: inkColor),
+          icon: Icon(Icons.arrow_back_rounded, color: inkColor),
         ),
         title: Text(tr('Edit product'),
             style: Ordbek.title.copyWith(fontSize: 16)),
@@ -110,7 +110,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     final int now = moneyValue(stock.text);
                     setState(() => stock.text = '${now > 0 ? now - 1 : 0}');
                   },
-                  icon: const Icon(Icons.remove_circle_outline, color: inkColor),
+                  icon: Icon(Icons.remove_circle_outline, color: inkColor),
                 ),
                 Expanded(
                   child: TextField(
@@ -122,7 +122,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                 IconButton(
                   onPressed: () => setState(
                       () => stock.text = '${moneyValue(stock.text) + 1}'),
-                  icon: const Icon(Icons.add_circle_outline, color: inkColor),
+                  icon: Icon(Icons.add_circle_outline, color: inkColor),
                 ),
               ],
             ),

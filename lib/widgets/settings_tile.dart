@@ -24,9 +24,9 @@ class SettingsTile extends StatelessWidget {
       leading: Icon(icon, color: inkColor),
       title: Text(
         title,
-        style: const TextStyle(fontSize: 15, color: inkColor),
+        style: TextStyle(fontSize: 15, color: inkColor),
       ),
-      trailing: const Icon(Icons.chevron_right, color: fontGrey, size: 20),
+      trailing: Icon(Icons.chevron_right, color: fontGrey, size: 20),
     );
   }
 }

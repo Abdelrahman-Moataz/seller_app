@@ -29,7 +29,7 @@ class ProductDetails extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => Get.back(),
-          icon: const Icon(Icons.arrow_back_rounded, color: inkColor),
+          icon: Icon(Icons.arrow_back_rounded, color: inkColor),
         ),
         title: Text(
           '${product['p_name'] ?? ''}',
@@ -41,7 +41,7 @@ class ProductDetails extends StatelessWidget {
           IconButton(
             tooltip: tr('Edit product'),
             onPressed: () => Get.to(() => EditProductScreen(product: product)),
-            icon: const Icon(Icons.edit_outlined, color: inkColor),
+            icon: Icon(Icons.edit_outlined, color: inkColor),
           ),
         ],
       ),

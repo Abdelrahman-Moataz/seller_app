@@ -38,7 +38,7 @@ class Ordbek {
     colors: [brandColor, brandDark],
   );
 
-  static TextStyle get display => const TextStyle(
+  static TextStyle get display => TextStyle(
         fontFamily: font,
         fontSize: 26,
         height: 1.25,
@@ -46,7 +46,7 @@ class Ordbek {
         color: inkColor,
       );
 
-  static TextStyle get title => const TextStyle(
+  static TextStyle get title => TextStyle(
         fontFamily: font,
         fontSize: 18,
         height: 1.3,
@@ -54,7 +54,7 @@ class Ordbek {
         color: inkColor,
       );
 
-  static TextStyle get body => const TextStyle(
+  static TextStyle get body => TextStyle(
         fontFamily: font,
         fontSize: 14,
         height: 1.45,
@@ -62,7 +62,7 @@ class Ordbek {
         color: darkFontGrey,
       );
 
-  static TextStyle get caption => const TextStyle(
+  static TextStyle get caption => TextStyle(
         fontFamily: font,
         fontSize: 12,
         height: 1.3,
@@ -70,7 +70,7 @@ class Ordbek {
         color: fontGrey,
       );
 
-  static TextStyle get price => const TextStyle(
+  static TextStyle get price => TextStyle(
         fontFamily: font,
         fontSize: 16,
         fontWeight: FontWeight.w700,
@@ -158,9 +158,9 @@ class Ordbek {
         ),
         // A hint on the field's own fill: fontGrey measured 4.37:1 there,
         // just under the readable line.
-        hintStyle: const TextStyle(fontFamily: font, color: darkFontGrey),
+        hintStyle: TextStyle(fontFamily: font, color: darkFontGrey),
       ),
-      snackBarTheme: const SnackBarThemeData(
+      snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: inkColor,
         contentTextStyle: TextStyle(fontFamily: font, color: whiteColor),

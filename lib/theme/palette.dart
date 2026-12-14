@@ -49,15 +49,15 @@ class Palette extends ThemeExtension<Palette> {
   final Color onBrand;
 
   static const Palette light = Palette(
-    surface: surfaceColor,
-    card: whiteColor,
-    ink: inkColor,
-    muted: fontGrey,
+    surface: Color(0xFFF5F7F7),
+    card: Color(0xFFFEFEFE),
+    ink: Color(0xFF0F1B1A),
+    muted: Color(0xFF6B7377),
     divider: Color(0xFFE7EAEC),
     brand: brandColor,
     accent: accentColor,
     danger: red,
-    onBrand: whiteColor,
+    onBrand: Color(0xFFFEFEFE),
   );
 
   /// Dark is not the light palette inverted: the brand teal is lifted so it

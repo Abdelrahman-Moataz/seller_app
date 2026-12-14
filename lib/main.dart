@@ -28,17 +28,15 @@ void main() async {
   }
   // The language chosen last time, so the shop opens in it.
   final String language = await loadLanguage();
-  // Dark mode is not shippable until every screen is swept: following the
-  // phone's setting with half the screens converted gave black pages with
-  // white cards. Light until the sweep is done.
-  const ThemeMode appearance = ThemeMode.light;
+  // The appearance chosen last time. Light unless the shop picked otherwise.
+  final ThemeMode appearance = await loadAppearance();
 
   runApp(RestartWidget(
       child: MyApp(languageCode: language, appearance: appearance)));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.languageCode = 'ar', this.appearance = ThemeMode.system});
+  const MyApp({super.key, this.languageCode = 'ar', this.appearance = ThemeMode.light});
 
   /// The language the shop opens in, from the choice saved on the device.
   final String languageCode;
@@ -50,11 +48,27 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Every screen reads its colours from this, so it is set before the first
+    // screen builds, and again when the phone's own setting changes.
+    ordbekBrightness = brightnessOf(widget.appearance);
     checkUser();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (widget.appearance != ThemeMode.system) return;
+    setState(() => ordbekBrightness = brightnessOf(widget.appearance));
   }
 
   // The splash reads the session itself when it hands over, so the app no

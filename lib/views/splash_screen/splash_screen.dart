@@ -25,9 +25,9 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _handover = Timer(const Duration(seconds: 2), () {
+    _handover = Timer(Duration(seconds: 2), () {
       if (!mounted) return;
-      Get.offAll(() => _signedIn() ? const Home() : const LoginScreen());
+      Get.offAll(() => _signedIn() ? Home() : const LoginScreen());
     });
   }
 
@@ -72,7 +72,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     appName,
                     textDirection: TextDirection.ltr,
                     style: Ordbek.title.copyWith(
-                      color: whiteColor,
+                      color: onBrand,
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4,
@@ -83,7 +83,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     tr('The shop side of Ordbek'),
                     textAlign: TextAlign.center,
                     style: Ordbek.body.copyWith(
-                      color: whiteColor.withOpacity(0.82),
+                      color: onBrand.withOpacity(0.82),
                       fontSize: 14,
                     ),
                   ),
@@ -110,7 +110,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       'الإصدار $appVersion',
                       textDirection: TextDirection.ltr,
                       style: Ordbek.caption.copyWith(
-                        color: whiteColor.withOpacity(0.72),
+                        color: onBrand.withOpacity(0.72),
                       ),
                     ),
                     // The preview build says so on the first screen, so the two
@@ -131,7 +131,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       credit,
                       textDirection: TextDirection.ltr,
                       style: Ordbek.caption.copyWith(
-                        color: whiteColor.withOpacity(0.5),
+                        color: onBrand.withOpacity(0.5),
                         fontSize: 11,
                       ),
                     ),

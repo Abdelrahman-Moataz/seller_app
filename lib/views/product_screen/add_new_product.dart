@@ -83,7 +83,7 @@ class AddProduct extends StatelessWidget {
                 productDropDown("Subcategory", controller.subCategoryList,
                     controller.subCategoryValue, controller),
                 10.heightBox,
-                const Divider(color: lightGrey),
+                Divider(color: lightGrey),
                 boldText(text: tr("Choose product images")),
                 10.heightBox,
                 Obx(
@@ -108,7 +108,7 @@ class AddProduct extends StatelessWidget {
                 normalText(
                     text: tr("First Image will be your display Image"),
                     color: fontGrey),
-                const Divider(color: lightGrey),
+                Divider(color: lightGrey),
                 10.heightBox,
                 boldText(text: tr("Choose product colors")),
                 10.heightBox,

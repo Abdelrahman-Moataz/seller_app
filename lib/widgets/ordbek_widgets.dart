@@ -72,19 +72,19 @@ class RowSkeleton extends StatelessWidget {
     return Skeleton(
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: const BoxDecoration(
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
           color: whiteColor,
           borderRadius: Ordbek.cardRadius,
         ),
         child: Row(
           children: [
-            const SkeletonBox(width: 64, height: 64, radius: 14),
+            SkeletonBox(width: 64, height: 64, radius: 14),
             12.widthBox,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   SkeletonBox(width: 150, height: 12),
                   SizedBox(height: 8),
                   SkeletonBox(width: 90, height: 12),
@@ -100,33 +100,35 @@ class RowSkeleton extends StatelessWidget {
 
 /// A list of skeletons, so a loading screen keeps the shape of what is coming.
 class ListSkeleton extends StatelessWidget {
-  const ListSkeleton({Key? key, this.rows = 5}) : super(key: key);
+  ListSkeleton({Key? key, this.rows = 5}) : super(key: key);
   final int rows;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
+      physics: NeverScrollableScrollPhysics(),
       itemCount: rows,
-      itemBuilder: (_, __) => const RowSkeleton(),
+      itemBuilder: (_, __) => RowSkeleton(),
     );
   }
 }
 
 /// A card that dips a little while a finger is on it.
 class PressCard extends StatefulWidget {
-  const PressCard({
+  PressCard({
     Key? key,
     required this.child,
     this.onTap,
-    this.color = whiteColor,
+    this.color,
     this.padding = const EdgeInsets.all(12),
   }) : super(key: key);
 
   final Widget child;
   final VoidCallback? onTap;
-  final Color color;
+
+  /// Null means the card colour of the theme in use.
+  final Color? color;
   final EdgeInsets padding;
 
   @override
@@ -148,7 +150,7 @@ class _PressCardState extends State<PressCard> {
       duration: const Duration(milliseconds: 130),
       curve: Curves.easeOut,
       child: Material(
-        color: widget.color,
+        color: widget.color ?? whiteColor,
         borderRadius: Ordbek.cardRadius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -299,16 +301,16 @@ class _ConfirmBarState extends State<ConfirmBar> {
                         key: const ValueKey<String>('done'),
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.check_circle_rounded,
-                              color: whiteColor, size: 20),
+                          Icon(Icons.check_circle_rounded,
+                              color: onBrand, size: 20),
                           8.widthBox,
                           Text(
                             widget.doneLabel ?? tr('Saved'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: Ordbek.font,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: whiteColor,
+                              color: onBrand,
                             ),
                           ),
                         ],
@@ -316,11 +318,11 @@ class _ConfirmBarState extends State<ConfirmBar> {
                     : Text(
                         widget.label,
                         key: const ValueKey<String>('idle'),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: Ordbek.font,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: whiteColor,
+                          color: onBrand,
                         ),
                       ),
               ),

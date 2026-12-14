@@ -1,5 +1,6 @@
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/services/appearance.dart';
 import 'package:emart_seller/services/language.dart';
 import 'package:emart_seller/controllers/auth_controller.dart';
 import 'package:emart_seller/controllers/profile_controller.dart';
@@ -96,7 +97,7 @@ class ProfileScreen extends StatelessWidget {
                   const Divider(),
                   10.heightBox,
                   Padding(
-                    padding: const EdgeInsets.all(8.0),
+                    padding: EdgeInsets.all(8.0),
                     child: Column(
                       children: List.generate(
                         profileButtonIcons.length,
@@ -106,13 +107,16 @@ class ProfileScreen extends StatelessWidget {
                           onTap: () {
                             switch (index) {
                               case 0:
-                                Get.to(() => const ShopSettings());
+                                Get.to(() => ShopSettings());
                                 break;
                               case 1:
-                                Get.to(() => const MessagesScreen());
+                                Get.to(() => MessagesScreen());
                                 break;
                               case 2:
                                 chooseLanguage(context);
+                                break;
+                              case 3:
+                                chooseAppearance(context);
                                 break;
                             }
                           },

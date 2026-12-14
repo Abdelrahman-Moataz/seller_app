@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/l10n/tr.dart';
 import 'package:emart_seller/theme/ordbek.dart';
@@ -47,6 +49,18 @@ String appearanceOf(ThemeMode mode) {
   }
 }
 
+/// The brightness a mode resolves to right now. "System" asks the phone.
+Brightness brightnessOf(ThemeMode mode) {
+  switch (mode) {
+    case ThemeMode.dark:
+      return Brightness.dark;
+    case ThemeMode.light:
+      return Brightness.light;
+    default:
+      return PlatformDispatcher.instance.platformBrightness;
+  }
+}
+
 Future<ThemeMode> loadAppearance() async {
   try {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -55,7 +69,7 @@ Future<ThemeMode> loadAppearance() async {
   } catch (_) {
     // No storage here: follow the phone.
   }
-  return ThemeMode.system;
+  return ThemeMode.light;
 }
 
 Future<void> saveAppearance(ThemeMode mode) async {
@@ -135,5 +149,7 @@ Future<void> chooseAppearance(BuildContext context) async {
   if (picked == null) return;
   final ThemeMode mode = themeModeOf(picked);
   await saveAppearance(mode);
+  // The screens read their neutrals from this, so it moves before the theme.
+  ordbekBrightness = brightnessOf(mode);
   Get.changeThemeMode(mode);
 }

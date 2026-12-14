@@ -83,25 +83,25 @@ class _SignupScreenState extends State<SignupScreen> {
                               text: TextSpan(children: [
                                 TextSpan(
                                   text: tr("I agree to the "),
-                                  style: TextStyle(color: white),
+                                  style: TextStyle(color: onBrand),
                                 ),
                                 TextSpan(
                                   text: termsAndCon,
                                   recognizer: TapGestureRecognizer()
                                     ..onTap = () => Get.to(() =>
                                         const LegalScreen(kind: 'terms')),
-                                  style: TextStyle(color: white),
+                                  style: TextStyle(color: onBrand),
                                 ),
                                 TextSpan(
                                   text: " & ",
-                                  style: TextStyle(color: white),
+                                  style: TextStyle(color: onBrand),
                                 ),
                                 TextSpan(
                                   text: privacyPolicy,
                                   recognizer: TapGestureRecognizer()
                                     ..onTap = () => Get.to(() =>
                                         const LegalScreen(kind: 'privacy')),
-                                  style: TextStyle(color: white),
+                                  style: TextStyle(color: onBrand),
                                 ),
                               ]),
                             ),
@@ -114,7 +114,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       //ourButton().box.width(context.screenWidth - 50).make(),
 
                       controller.isLoading.value
-                          ? const CircularProgressIndicator(
+                          ? CircularProgressIndicator(
                               valueColor: AlwaysStoppedAnimation(red),
                             )
                           : ourButton(
@@ -140,7 +140,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                         }).then((value) {
                                           VxToast.show(context,
                                               msg: "logged In");
-                                          Get.offAll(() => const Home());
+                                          Get.offAll(() => Home());
                                         });
                                       } catch (e) {
                                         await supabase.auth.signOut();
@@ -165,7 +165,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           TextSpan(
                               text: tr("Already Have An Account   "),
                               style: TextStyle(
-                                color: white,
+                                color: onBrand,
                               )),
                           TextSpan(
                               text: login,

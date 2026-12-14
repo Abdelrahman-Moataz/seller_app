@@ -15,7 +15,7 @@ import 'chat_screen.dart';
 /// readers, so a conversation missing a name or a last message still shows up
 /// with the shopper, the last thing said and when.
 class MessagesScreen extends StatefulWidget {
-  const MessagesScreen({Key? key}) : super(key: key);
+  MessagesScreen({Key? key}) : super(key: key);
 
   @override
   State<MessagesScreen> createState() => _MessagesScreenState();
@@ -47,7 +47,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
               subtitle: tr('Pull down to try again'),
             );
           }
-          if (!snapshot.hasData) return const ListSkeleton(rows: 5);
+          if (!snapshot.hasData) return ListSkeleton(rows: 5);
           final List<Map<String, dynamic>> chats = snapshot.data!;
           if (chats.isEmpty) {
             return EmptyState(

@@ -161,7 +161,7 @@ class MiniBarChart extends StatelessWidget {
                     children: [
                       Text(
                         values[i].round().toString(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           // Half-transparent black measured 3.4:1 on the card.
                           color: fontGrey,
@@ -197,7 +197,7 @@ class MiniBarChart extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 9,
                           color: fontGrey,
                         ),

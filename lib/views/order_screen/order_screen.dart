@@ -15,7 +15,7 @@ import 'package:emart_seller/widgets/ordbek_widgets.dart';
 /// shop answers, says why it is empty when it is, and opens an order the same
 /// way everything else opens in this app.
 class OrderScreen extends StatefulWidget {
-  const OrderScreen({Key? key}) : super(key: key);
+  OrderScreen({Key? key}) : super(key: key);
 
   @override
   State<OrderScreen> createState() => _OrderScreenState();
@@ -50,7 +50,7 @@ class _OrderScreenState extends State<OrderScreen> {
               subtitle: tr('Pull down to try again'),
             );
           }
-          if (!snapshot.hasData) return const ListSkeleton(rows: 4);
+          if (!snapshot.hasData) return ListSkeleton(rows: 4);
           final List<Map<String, dynamic>> data = snapshot.data!;
           if (data.isEmpty) {
             return EmptyState(
@@ -115,7 +115,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   4.heightBox,
                   Row(
                     children: [
-                      const Icon(Icons.calendar_month_rounded,
+                      Icon(Icons.calendar_month_rounded,
                           color: fontGrey, size: 14),
                       6.widthBox,
                       Text(

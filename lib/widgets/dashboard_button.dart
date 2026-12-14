@@ -18,7 +18,7 @@ Widget dashboardButton(context, {title, count, icon}) {
       Image.asset(
         icon,
         width: 40,
-        color: white,
+        color: onBrand,
       )
     ],
   )
