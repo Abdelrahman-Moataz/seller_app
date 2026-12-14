@@ -54,7 +54,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         controller.isLoading(false);
                       } else {
                         controller.profileImageLink =
-                            controller.snapshotData['imageUrl'];
+                            controller.snapshotData['image_url'];
                         VxToast.show(context, msg: tr("Wrong one"));
                         controller.isLoading(false);
                       }
@@ -110,7 +110,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             children: [
               /// if data image url and controller path is empty
 
-              controller.snapshotData['imageUrl'] == '' &&
+              controller.snapshotData['image_url'] == '' &&
                       controller.profileImPath.isEmpty
                   ? Image.asset(
                       productImg,
@@ -120,9 +120,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                   ///if data is not empty but controller path in empty
 
-                  : controller.snapshotData['imageUrl'] != '' &&
+                  : controller.snapshotData['image_url'] != '' &&
                           controller.profileImPath.isEmpty
-                      ? avatarImage(controller.snapshotData['imageUrl'], width: 100).box.roundedFull.clip(Clip.antiAlias).make()
+                      ? avatarImage(controller.snapshotData['image_url'], width: 100).box.roundedFull.clip(Clip.antiAlias).make()
 
                       /// else if controller path is not empty but data image url is
 

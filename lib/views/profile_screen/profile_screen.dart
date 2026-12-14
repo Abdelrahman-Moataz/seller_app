@@ -69,14 +69,14 @@ class ProfileScreen extends StatelessWidget {
               return Column(
                 children: [
                   ListTile(
-                    leading: docText(controller.snapshotData, 'imageUrl').isEmpty
+                    leading: docText(controller.snapshotData, 'image_url').isEmpty
                         ? Image.asset(
                             productImg,
                             width: 100,
                             fit: BoxFit.cover,
                           ).box.roundedFull.clip(Clip.antiAlias).make()
                         : Image.network(
-                            docText(controller.snapshotData, 'imageUrl'),
+                            docText(controller.snapshotData, 'image_url'),
                             width: 100,
                             height: 100,
                           ).box.roundedFull.clip(Clip.antiAlias).make(),
