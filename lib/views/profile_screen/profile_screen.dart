@@ -102,7 +102,7 @@ class ProfileScreen extends StatelessWidget {
                         profileButtonIcons.length,
                         (index) => SettingsTile(
                           icon: profileButtonIcons[index],
-                          title: profileButtonTitles[index],
+                          title: tr(profileButtonTitles[index]),
                           onTap: () {
                             switch (index) {
                               case 0:
@@ -110,6 +110,9 @@ class ProfileScreen extends StatelessWidget {
                                 break;
                               case 1:
                                 Get.to(() => const MessagesScreen());
+                                break;
+                              case 2:
+                                chooseLanguage(context);
                                 break;
                             }
                           },

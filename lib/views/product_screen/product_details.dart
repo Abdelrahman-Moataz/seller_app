@@ -5,7 +5,7 @@ import 'package:emart_seller/services/money.dart';
 import 'package:emart_seller/services/product_helpers.dart';
 import 'package:emart_seller/theme/ordbek.dart';
 import 'package:emart_seller/widgets/review_average.dart';
-import 'package:emart_seller/views/product_screen/edit_product_sheet.dart';
+import 'package:emart_seller/views/product_screen/edit_product_screen.dart';
 
 /// One product as the vendor sees it: what it is, what it costs, how many are
 /// left, and what shoppers wrote. The photo grows in from the shelf.
@@ -40,7 +40,7 @@ class ProductDetails extends StatelessWidget {
         actions: <Widget>[
           IconButton(
             tooltip: tr('Edit product'),
-            onPressed: () => editProductSheet(context, product),
+            onPressed: () => Get.to(() => EditProductScreen(product: product)),
             icon: const Icon(Icons.edit_outlined, color: inkColor),
           ),
         ],

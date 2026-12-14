@@ -7,6 +7,7 @@ import 'package:emart_seller/services/store_api.dart';
 import 'package:emart_seller/controllers/products_controller.dart';
 import 'package:emart_seller/theme/ordbek.dart';
 import 'package:emart_seller/views/product_screen/add_new_product.dart';
+import 'package:emart_seller/views/product_screen/edit_product_screen.dart';
 import 'package:emart_seller/views/product_screen/product_details.dart';
 import 'package:emart_seller/widgets/appbar_widget.dart';
 import 'package:emart_seller/widgets/ordbek_widgets.dart';
@@ -196,6 +197,10 @@ class _ProductScreenState extends State<ProductScreen> {
                           }
                           break;
                         case 1:
+                          // Edit used to be an empty case: the menu item was
+                          // there and tapping it did nothing.
+                          Get.to(() => EditProductScreen(
+                              product: Map<String, dynamic>.from(p)));
                           break;
                         case 2:
                           controller.removeProduct(id);

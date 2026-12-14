@@ -17,5 +17,5 @@ const productColorPalette = <int>[
 ];
 const popupMenuIcons = [Icons.featured_play_list, Icons.edit, Icons.delete];
 
-final profileButtonTitles = [shopSettings, messages];
-const profileButtonIcons = [Icons.settings, Icons.chat];
+final profileButtonTitles = [shopSettings, messages, 'Language'];
+const profileButtonIcons = [Icons.settings, Icons.chat, Icons.language];
