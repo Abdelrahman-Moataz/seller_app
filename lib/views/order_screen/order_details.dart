@@ -3,6 +3,7 @@ import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controllers/orders_controller.dart';
 import 'package:emart_seller/services/doc.dart';
 import 'package:emart_seller/services/dates.dart';
+import 'package:emart_seller/services/delivery.dart';
 import 'package:emart_seller/services/money.dart';
 import 'package:emart_seller/services/write_guard.dart';
 import 'package:emart_seller/services/store_api.dart';
@@ -13,6 +14,7 @@ import 'package:emart_seller/widgets/text_style.dart';
 import 'package:emart_seller/views/messages_screen/chat_screen.dart';
 import 'package:emart_seller/services/data_errors.dart';
 import 'componens/order_place.dart';
+import 'componens/delivery_summary.dart';
 
 /// One order, from the shop's side.
 ///
@@ -163,6 +165,8 @@ class _OrderDetailsState extends State<OrderDetails> {
           _statusCard(),
           14.heightBox,
           _detailsCard(),
+          14.heightBox,
+          DeliverySummaryCard(order: order!),
           14.heightBox,
           _itemsCard(),
         ],

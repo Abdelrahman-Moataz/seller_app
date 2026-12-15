@@ -255,6 +255,18 @@ const Map<String, String> arStrings = <String, String>{
   "Dark": "غامق",
   "System": "حسب النظام",
   "Appearance": "المظهر",
+  "Delivery prices": "أسعار التوصيل",
+  "Delivery price saved": "تم حفظ سعر التوصيل",
+  "Delivery price (EGP)": "سعر التوصيل (ج.م)",
+  "Days to arrive": "أيام الوصول",
+  "{days} days to arrive": "{days} أيام للوصول",
+  "The customer sees this price at checkout, added to the total, before the order is placed. Change a governorate here and the next order pays the new price.":
+      "العميل يشوف السعر ده عند إتمام الطلب، مضاف على الإجمالي، قبل ما يطلب. غيّر محافظة هنا والطلب الجاي يدفع السعر الجديد.",
+  "Delivery": "التوصيل",
+  "Delivery fee": "مصاريف التوصيل",
+  "Items": "المنتجات",
+  "Not charged": "لم يُحسب",
+  "No governorate on this order": "لا توجد محافظة على هذا الطلب",
 };
 
 /// True when the app is showing Arabic.

@@ -310,6 +310,35 @@ class Store {
     );
   }
 
+  // ---------------------------------------------------------- delivery ---
+  /// Every governorate and the fee this shop charges to deliver there.
+  static Future<List<Map<String, dynamic>>> deliveryZones() => once(
+        (db) => db.from('delivery_zones').select().order('fee').order('code'),
+      );
+
+  /// Change one governorate's fee (and how many days it takes). The table's
+  /// policy only lets a shop write it, so a shopper's attempt changes nothing
+  /// and `guardedWrite` throws instead of pretending.
+  static Future<void> saveDeliveryZone({
+    required String code,
+    required num fee,
+    required int etaDays,
+  }) async {
+    if (uid == null) throw WriteRefused('change a delivery price while signed out');
+    await guardedWrite(
+      () => db
+          .from('delivery_zones')
+          .update(<String, dynamic>{
+            'fee': fee,
+            'eta_days': etaDays,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('code', code)
+          .select(),
+      what: 'change the delivery price',
+    );
+  }
+
   static Future<void> saveShop(Map<String, dynamic> fields) async {
     final String? me = uid;
     if (me == null) throw WriteRefused('save the shop while signed out');

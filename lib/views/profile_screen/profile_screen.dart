@@ -13,6 +13,7 @@ import 'package:emart_seller/views/auth_screen/login_screen.dart';
 import 'package:emart_seller/views/messages_screen/messages_screen.dart';
 import 'package:emart_seller/views/profile_screen/edit_prfile_screen.dart';
 import 'package:emart_seller/views/shop_screen/shop_settings_screen.dart';
+import 'package:emart_seller/views/shop_screen/delivery_prices_screen.dart';
 import 'package:emart_seller/widgets/loading_indecator.dart';
 import 'package:emart_seller/services/doc.dart';
 import 'package:emart_seller/widgets/text_style.dart';
@@ -111,15 +112,18 @@ class ProfileScreen extends StatelessWidget {
                                 Get.to(() => ShopSettings());
                                 break;
                               case 1:
-                                Get.to(() => MessagesScreen());
+                                Get.to(() => DeliveryPrices());
                                 break;
                               case 2:
-                                chooseLanguage(context);
+                                Get.to(() => MessagesScreen());
                                 break;
                               case 3:
-                                chooseAppearance(context);
+                                chooseLanguage(context);
                                 break;
                               case 4:
+                                chooseAppearance(context);
+                                break;
+                              case 5:
                                 Push.askFromSettings(context);
                                 break;
                             }

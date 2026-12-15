@@ -19,6 +19,7 @@ const popupMenuIcons = [Icons.featured_play_list, Icons.edit, Icons.delete];
 
 final profileButtonTitles = [
   shopSettings,
+  'Delivery prices',
   messages,
   'Language',
   'Appearance',
@@ -26,6 +27,7 @@ final profileButtonTitles = [
 ];
 const profileButtonIcons = [
   Icons.settings,
+  Icons.local_shipping_outlined,
   Icons.chat,
   Icons.language,
   Icons.brightness_6_outlined,
