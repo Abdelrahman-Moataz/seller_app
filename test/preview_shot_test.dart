@@ -51,7 +51,7 @@ void main() {
       await _loadFont('Tajawal', 'assets/fonts/Tajawal-Bold.ttf');
       await _loadFont(
           'MaterialIcons',
-          '/tmp/fl/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+          '${Platform.environment['FLUTTER_ROOT'] ?? '/tmp/fl/flutter'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
     });
     await tester.binding.setSurfaceSize(const Size(412, 915));
     await tester.pumpWidget(_app());

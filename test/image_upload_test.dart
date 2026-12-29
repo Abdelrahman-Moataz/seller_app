@@ -15,12 +15,12 @@ import 'package:image/image.dart' as img;
 
 /// A photo-shaped PNG: 1200x900 with real content, not a blank canvas.
 Uint8List _photo() {
-  final img.Image canvas = img.Image(1200, 900);
+  final img.Image canvas = img.Image(width: 1200, height: 900);
   for (int y = 0; y < canvas.height; y++) {
     for (int x = 0; x < canvas.width; x++) {
       canvas.setPixelRgba(x, y, (x * 255) ~/ canvas.width,
           (y * 255) ~/ canvas.height,
-          ((x + y) * 255) ~/ (canvas.width + canvas.height));
+          ((x + y) * 255) ~/ (canvas.width + canvas.height), 255);
     }
   }
   return Uint8List.fromList(img.encodePng(canvas));
@@ -87,10 +87,10 @@ void main() {
   });
 
   test('an oversized photo is squeezed before it is uploaded', () async {
-    final img.Image big = img.Image(2400, 1800);
+    final img.Image big = img.Image(width: 2400, height: 1800);
     for (int y = 0; y < big.height; y++) {
       for (int x = 0; x < big.width; x++) {
-        big.setPixelRgba(x, y, (x * 7) % 255, (y * 11) % 255, (x * y) % 255);
+        big.setPixelRgba(x, y, (x * 7) % 255, (y * 11) % 255, (x * y) % 255, 255);
       }
     }
     final String? url =

@@ -34,40 +34,27 @@ void check(String what, bool ok, [Object? detail]) {
 
 /// A small JPEG, so the upload is a real image and not a text blob.
 List<int> _jpeg() {
-  final img.Image canvas = img.Image(240, 180);
+  final img.Image canvas = img.Image(width: 240, height: 180);
   for (int y = 0; y < canvas.height; y++) {
     for (int x = 0; x < canvas.width; x++) {
-      canvas.setPixelRgba(x, y, (x * 255) ~/ canvas.width, 90, (y * 255) ~/ canvas.height);
+      canvas.setPixelRgba(x, y, (x * 255) ~/ canvas.width, 90, (y * 255) ~/ canvas.height, 255);
     }
   }
   return img.encodeJpg(canvas, quality: 70);
 }
 
-/// A session store of its own per client.
+/// A client of its own per role.
 ///
-/// Without this, two clients in one process share the same stored session: the
-/// second sign-up overwrites the first, and the "shop" then uploads with the
-/// shopper's token, which the storage policy rightly refuses. The apps have one
-/// client each, so this only matters here.
-class _MemStorage implements GotrueAsyncStorage {
-  final Map<String, String> _items = <String, String>{};
-
-  @override
-  Future<String?> getItem({required String key}) async => _items[key];
-
-  @override
-  Future<void> setItem({required String key, required String value}) async {
-    _items[key] = value;
-  }
-
-  @override
-  Future<void> removeItem({required String key}) async {
-    _items.remove(key);
-  }
-}
-
-SupabaseClient _client() =>
-    SupabaseClient(url, key, gotrueAsyncStorage: _MemStorage());
+/// Each client keeps its session in memory, so two clients in one process do
+/// not share a session: without that, the second sign-up would overwrite the
+/// first, and the "shop" would upload with the shopper's token, which the
+/// storage policy rightly refuses. (The older client needed an explicit store
+/// per client for this; the 2.x client does not.)
+// The 2.x client signs in with PKCE by default, which needs a code-verifier
+// store; these headless tools have no browser round trip, so they use the
+// implicit flow and each client keeps its own session in memory.
+SupabaseClient _client() => SupabaseClient(url, key,
+    authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit));
 
 Future<SupabaseClient> _signUp(String stamp, String role) async {
   final SupabaseClient client = _client();
@@ -227,12 +214,13 @@ Future<void> main() async {
       Completer<Map<String, dynamic>>();
   final RealtimeChannel channel = watcher
       .channel('roundtrip-orders')
-      .on(
-        RealtimeListenTypes.postgresChanges,
-        ChannelFilter(event: 'UPDATE', schema: 'public', table: 'orders'),
-        (dynamic payload, [dynamic ref]) {
-          final dynamic row = (payload as Map)['new'];
-          if (row is Map && '${row['id']}' == orderId && !arrived.isCompleted) {
+      .onPostgresChanges(
+        event: PostgresChangeEvent.update,
+        schema: 'public',
+        table: 'orders',
+        callback: (PostgresChangePayload p) {
+          final Map<String, dynamic> row = p.newRecord;
+          if ('${row['id']}' == orderId && !arrived.isCompleted) {
             arrived.complete(Map<String, dynamic>.from(row));
           }
         },
