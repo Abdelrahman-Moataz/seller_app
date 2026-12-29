@@ -83,10 +83,11 @@ class Store {
     void openChannel() {
       final RealtimeChannel ch = db.channel('seller-live-${_channelSeq++}');
       for (final String table in watch) {
-        ch.on(
-          RealtimeListenTypes.postgresChanges,
-          ChannelFilter(event: '*', schema: 'public', table: table),
-          (dynamic payload, [dynamic ref]) => refresh(),
+        ch.onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: table,
+          callback: (PostgresChangePayload payload) => refresh(),
         );
       }
       ch.subscribe();

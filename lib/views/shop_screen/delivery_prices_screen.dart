@@ -196,10 +196,13 @@ class _DeliveryPricesState extends State<DeliveryPrices> {
                       for (final DeliveryZone zone in zones)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Container(
-                            decoration: BoxDecoration(
-                                color: whiteColor,
-                                borderRadius: Ordbek.cardRadius),
+                          // Material, not Container: a ListTile paints its
+                          // background and ink on the nearest Material, so a
+                          // decorated box around it trips the framework's
+                          // "splashes may be invisible" assertion.
+                          child: Material(
+                            color: whiteColor,
+                            borderRadius: Ordbek.cardRadius,
                             child: ListTile(
                               onTap: saving == null ? () => _edit(zone) : null,
                               title: Text(zone.name, style: Ordbek.body),

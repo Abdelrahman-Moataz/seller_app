@@ -175,11 +175,13 @@ class _OrderDetailsState extends State<OrderDetails> {
   }
 
   Widget _statusCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: whiteColor,
-        borderRadius: Ordbek.cardRadius,
-      ),
+    // Material, not Container: a ListTile paints its background and its ink
+    // splashes on the nearest Material, so a plain decorated box around it
+    // trips the framework's own "splashes may be invisible" assertion.
+    return Material(
+      color: whiteColor,
+      borderRadius: Ordbek.cardRadius,
+      child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,6 +228,7 @@ class _OrderDetailsState extends State<OrderDetails> {
             _set('payment_status', v ? 'paid' : 'unpaid', () => paid = before);
           }),
         ],
+      ),
       ),
     );
   }
